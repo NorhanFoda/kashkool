@@ -18,12 +18,12 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('unverified users are redirected to the email verification prompt', function () {
+// Verification is postponed (mobile OTP planned, BRD US-A6), so unverified users are not blocked.
+test('unverified users can use the app while verification is postponed', function () {
     $user = User::factory()->unverified()->create();
 
-    $response = $this->actingAs($user)->get(route('appearance.edit'));
-
-    $response->assertRedirect(route('verification.notice'));
+    $this->actingAs($user)->get(route('appearance.edit'))->assertOk();
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
 });
 
 test('email can be verified', function () {

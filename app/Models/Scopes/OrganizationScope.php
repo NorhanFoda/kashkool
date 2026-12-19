@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * @implements Scope<Model>
+ */
 class OrganizationScope implements Scope
 {
     /**
@@ -16,7 +19,7 @@ class OrganizationScope implements Scope
      * Fails closed: a logged-in user without an organization matches no rows.
      * Console and queue contexts have no user, so they must scope explicitly.
      *
-     * @param  Builder<Model>  $builder
+     * @param  Builder<covariant Model>  $builder
      */
     public function apply(Builder $builder, Model $model): void
     {
