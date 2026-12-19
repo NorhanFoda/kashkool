@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models\Scopes;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Scope;
+use Illuminate\Support\Facades\Auth;
+
+class OrganizationScope implements Scope
+{
+    /**
+     * Limit every query to the authenticated user's organization.
+     *
+     * Fails closed: a logged-in user without an organization matches no rows.
+     * Console and queue contexts have no user, so they must scope explicitly.
+     *
+     * @param  Builder<Model>  $builder
+     */
+    public function apply(Builder $builder, Model $model): void
+    {
+        if (! Auth::hasUser()) {
+            return;
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        $builder->where($model->qualifyColumn('organization_id'), $user->organization_id);
+    }
+}

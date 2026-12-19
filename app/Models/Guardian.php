@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Concerns\BelongsToOrganization;
+use Database\Factories\GuardianFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A contact record, never a login. Unique per organization and phone.
+ *
+ * @property int $id
+ * @property int $organization_id
+ * @property string $name
+ * @property string $phone E.164.
+ * @property string|null $relation
+ * @property Carbon|null $opted_out_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['name', 'phone', 'relation', 'opted_out_at'])]
+class Guardian extends Model
+{
+    /** @use HasFactory<GuardianFactory> */
+    use BelongsToOrganization, HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'opted_out_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Guardians who may still receive messages.
+     *
+     * @param  Builder<Guardian>  $query
+     */
+    #[Scope]
+    protected function reachable(Builder $query): void
+    {
+        $query->whereNull('opted_out_at');
+    }
+
+    public function hasOptedOut(): bool
+    {
+        return $this->opted_out_at !== null;
+    }
+
+    /**
+     * @return BelongsToMany<Student, $this, GuardianStudent>
+     */
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class)
+            ->using(GuardianStudent::class)
+            ->withPivot('is_primary')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
+}
