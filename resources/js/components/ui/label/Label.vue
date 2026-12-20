@@ -3,11 +3,12 @@ import type { LabelProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { Label } from "reka-ui"
+import RequiredMark from "@/components/RequiredMark.vue"
 import { cn } from "@/lib/utils"
 
-const props = defineProps<LabelProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<LabelProps & { class?: HTMLAttributes["class"], required?: boolean }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "required")
 </script>
 
 <template>
@@ -22,5 +23,6 @@ const delegatedProps = reactiveOmit(props, "class")
     "
   >
     <slot />
+    <RequiredMark v-if="required" class="-ms-1" />
   </Label>
 </template>

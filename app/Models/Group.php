@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $due_day Day of month, monthly fees only.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read string|null $next_session_date Set by the groups index query (withMin).
  */
 #[Fillable(['name', 'subject', 'level', 'fee_type', 'fee_amount', 'due_day'])]
 class Group extends Model

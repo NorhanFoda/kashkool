@@ -120,5 +120,11 @@ return [
         'password' => 'كلمة المرور',
         'password_confirmation' => 'تأكيد كلمة المرور',
         'current_password' => 'كلمة المرور الحالية',
+        'subject' => 'المادة',
+        'level' => 'المرحلة',
+        'schedules' => 'المواعيد',
+        'schedules.*.weekday' => 'اليوم',
+        'schedules.*.start_time' => 'وقت البداية',
+        'schedules.*.end_time' => 'وقت النهاية',
     ],
 ];

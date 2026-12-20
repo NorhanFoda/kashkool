@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('group_id')->constrained()->cascadeOnDelete();
             $table->date('date');
             $table->time('start_time');
+            $table->time('end_time');
             $table->string('status', 20)->default(SessionStatus::SCHEDULED->value);
             $table->string('topic')->nullable();
             $table->text('homework')->nullable();

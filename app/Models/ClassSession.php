@@ -19,13 +19,15 @@ use Illuminate\Support\Carbon;
  * @property int $group_id
  * @property Carbon $date
  * @property string $start_time
+ * @property string $end_time
  * @property SessionStatus $status
  * @property string|null $topic
  * @property string|null $homework
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read bool|null $attendances_exists
  */
-#[Fillable(['group_id', 'date', 'start_time', 'status', 'topic', 'homework'])]
+#[Fillable(['group_id', 'date', 'start_time', 'end_time', 'status', 'topic', 'homework'])]
 class ClassSession extends Model
 {
     use BelongsToOrganization;

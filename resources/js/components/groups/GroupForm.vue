@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import { Form, Link } from '@inertiajs/vue3';
+import { Plus, Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
+import InputError from '@/components/InputError.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { index } from '@/routes/groups';
+import type { Group, GroupSlot, Option } from '@/types';
+
+const props = defineProps<{
+    formProps: { action: string; method: 'get' | 'post' | 'put' | 'patch' | 'delete' };
+    weekdays: Option<number>[];
+    submitLabel: string;
+    group?: Group;
+}>();
+
+const selectClass =
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
+
+const slots = ref<GroupSlot[]>(
+    props.group?.schedules.length
+        ? props.group.schedules.map((slot) => ({ ...slot }))
+        : [{ weekday: props.weekdays[0].value, start_time: '16:00', end_time: '17:30' }],
+);
+
+function addSlot(): void {
+    const last = slots.value[slots.value.length - 1];
+
+    slots.value.push({
+        weekday: last?.weekday ?? props.weekdays[0].value,
+        start_time: last?.start_time ?? '16:00',
+        end_time: last?.end_time ?? '17:30',
+    });
+}
+
+function removeSlot(position: number): void {
+    slots.value.splice(position, 1);
+}
+</script>
+
+<template>
+    <Form v-bind="formProps" v-slot="{ errors, processing }" class="flex flex-col gap-6">
+        <div class="grid gap-2">
+            <Label for="name" required>اسم المجموعة</Label>
+            <Input id="name" name="name" type="text" required v-focus
+                :default-value="group?.name" placeholder="مثال: رياضيات - الصف الخامس" />
+            <InputError :message="errors.name" />
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+            <div class="grid gap-2">
+                <Label for="subject" required>المادة</Label>
+                <Input id="subject" name="subject" type="text" required
+                    :default-value="group?.subject" placeholder="مثال: رياضيات" />
+                <InputError :message="errors.subject" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="level" required>المرحلة</Label>
+                <Input id="level" name="level" type="text" required
+                    :default-value="group?.level ?? ''" placeholder="مثال: الصف الخامس" />
+                <InputError :message="errors.level" />
+            </div>
+        </div>
+
+        <fieldset class="grid gap-3">
+            <legend class="mb-1 text-sm leading-none font-medium">المواعيد الأسبوعية <RequiredMark /></legend>
+
+            <div v-for="(slot, position) in slots" :key="position"
+                class="grid grid-cols-[1fr_auto] items-end gap-2 rounded-md border p-3 sm:grid-cols-[1fr_8rem_8rem_auto]">
+                <div class="col-span-2 grid gap-1.5 sm:col-span-1">
+                    <Label :for="`weekday-${position}`" required>اليوم</Label>
+                    <select :id="`weekday-${position}`" v-model.number="slot.weekday"
+                        :name="`schedules[${position}][weekday]`" :class="selectClass">
+                        <option v-for="day in weekdays" :key="day.value" :value="day.value">
+                            {{ day.label }}
+                        </option>
+                    </select>
+                    <InputError :message="errors[`schedules.${position}.weekday`]" />
+                </div>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`start-${position}`" required>من</Label>
+                    <Input :id="`start-${position}`" v-model="slot.start_time"
+                        :name="`schedules[${position}][start_time]`" type="time"
+                        required dir="ltr" class="text-start" />
+                    <InputError :message="errors[`schedules.${position}.start_time`]" />
+                </div>
+
+                <div class="grid gap-1.5">
+                    <Label :for="`end-${position}`" required>إلى</Label>
+                    <Input :id="`end-${position}`" v-model="slot.end_time"
+                        :name="`schedules[${position}][end_time]`" type="time"
+                        required dir="ltr" class="text-start" />
+                    <InputError :message="errors[`schedules.${position}.end_time`]" />
+                </div>
+
+                <Button type="button" variant="ghost" size="icon"
+                    class="col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto"
+                    :disabled="slots.length === 1" aria-label="حذف الموعد"
+                    @click="removeSlot(position)">
+                    <Trash2 />
+                </Button>
+            </div>
+
+            <InputError :message="errors.schedules" />
+
+            <Button type="button" variant="outline" class="w-full sm:w-fit" @click="addSlot">
+                <Plus />
+                إضافة موعد
+            </Button>
+        </fieldset>
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
+            <Button as-child variant="ghost">
+                <Link :href="index()">إلغاء</Link>
+            </Button>
+            <Button type="submit" :disabled="processing" data-test="save-group-button">
+                <Spinner v-if="processing" />
+                {{ submitLabel }}
+            </Button>
+        </div>
+    </Form>
+</template>

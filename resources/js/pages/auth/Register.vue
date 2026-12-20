@@ -2,6 +2,7 @@
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +33,7 @@ defineOptions({
         v-slot="{ errors, processing }" class="flex flex-col gap-6">
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="organization_name">اسم المركز</Label>
+                <Label for="organization_name" required>اسم المركز</Label>
                 <Input id="organization_name" type="text" required v-focus
                     :tabindex="1" autocomplete="organization"
                     name="organization_name"
@@ -42,7 +43,7 @@ defineOptions({
 
             <fieldset class="grid gap-2">
                 <legend class="text-sm leading-none font-medium">
-                    نوع الحساب
+                    نوع الحساب <RequiredMark />
                 </legend>
                 <div class="grid grid-cols-2 gap-2">
                     <label v-for="(type, index) in organizationTypes"
@@ -60,7 +61,7 @@ defineOptions({
             </fieldset>
 
             <div class="grid gap-2">
-                <Label for="name">اسمك</Label>
+                <Label for="name" required>اسمك</Label>
                 <Input id="name" type="text" required :tabindex="3"
                     autocomplete="name" name="name"
                     placeholder="الاسم بالكامل" />
@@ -68,7 +69,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="phone">رقم الموبايل</Label>
+                <Label for="phone" required>رقم الموبايل</Label>
                 <Input id="phone" type="tel" inputmode="numeric" dir="ltr"
                     required :tabindex="4" autocomplete="tel" name="phone"
                     placeholder="01012345678" class="text-start" />
@@ -76,7 +77,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">البريد الإلكتروني</Label>
+                <Label for="email" required>البريد الإلكتروني</Label>
                 <Input id="email" type="email" dir="ltr" required :tabindex="5"
                     autocomplete="email" name="email"
                     placeholder="email@example.com" class="text-start" />
@@ -84,7 +85,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">كلمة المرور</Label>
+                <Label for="password" required>كلمة المرور</Label>
                 <PasswordInput id="password" required :tabindex="6"
                     autocomplete="new-password" name="password"
                     placeholder="كلمة المرور" :passwordrules="passwordRules" />
@@ -92,7 +93,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">تأكيد كلمة المرور</Label>
+                <Label for="password_confirmation" required>تأكيد كلمة المرور</Label>
                 <PasswordInput id="password_confirmation" required :tabindex="7"
                     autocomplete="new-password" name="password_confirmation"
                     placeholder="أعد كتابة كلمة المرور"
