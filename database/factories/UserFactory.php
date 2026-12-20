@@ -40,6 +40,14 @@ class UserFactory extends Factory
         ];
     }
 
+    public function superAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'organization_id' => null,
+            'role' => UserRole::SUPER_ADMIN,
+        ]);
+    }
+
     public function assistant(): static
     {
         return $this->state(fn (array $attributes) => ['role' => UserRole::ASSISTANT]);

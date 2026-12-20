@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,13 +24,14 @@ use Illuminate\Support\Carbon;
  * @property string $start_time
  * @property string $end_time
  * @property SessionStatus $status
+ * @property SessionSource $source
  * @property string|null $topic
  * @property string|null $homework
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read bool|null $attendances_exists
  */
-#[Fillable(['group_id', 'date', 'start_time', 'end_time', 'status', 'topic', 'homework'])]
+#[Fillable(['group_id', 'date', 'start_time', 'end_time', 'status', 'source', 'topic', 'homework'])]
 class ClassSession extends Model
 {
     use BelongsToOrganization;
@@ -42,7 +46,33 @@ class ClassSession extends Model
         return [
             'date' => 'date',
             'status' => SessionStatus::class,
+            'source' => SessionSource::class,
         ];
+    }
+
+    /**
+     * Sessions that still take the teacher's time: planned or held. Cancelled and moved ones free it.
+     *
+     * @param  Builder<ClassSession>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereIn('status', [SessionStatus::SCHEDULED, SessionStatus::HELD]);
+    }
+
+    /**
+     * Sessions on the given date whose time range intersects start..end (times as H:i:s).
+     * Sessions that only touch (one ends when the other starts) do not overlap.
+     *
+     * @param  Builder<ClassSession>  $query
+     */
+    #[Scope]
+    protected function overlapping(Builder $query, string $date, string $start, string $end): void
+    {
+        $query->whereDate('date', $date)
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start);
     }
 
     /**

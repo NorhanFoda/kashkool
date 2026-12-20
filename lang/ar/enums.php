@@ -9,6 +9,11 @@ return [
         'monthly' => 'شهري',
         'per_session' => 'بالحصة',
     ],
+    'session_source' => [
+        'scheduled' => 'من الجدول',
+        'extra' => 'إضافية',
+        'makeup' => 'تعويضية',
+    ],
     'weekday' => [
         0 => 'الأحد',
         1 => 'الاثنين',

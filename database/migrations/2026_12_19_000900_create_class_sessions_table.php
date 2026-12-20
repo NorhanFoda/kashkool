@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -18,6 +19,8 @@ return new class extends Migration
             $table->time('start_time');
             $table->time('end_time');
             $table->string('status', 20)->default(SessionStatus::SCHEDULED->value);
+            // How the session came to exist: generated from the weekly slots, added by hand, or a makeup.
+            $table->string('source', 20)->default(SessionSource::SCHEDULED->value);
             $table->string('topic')->nullable();
             $table->text('homework')->nullable();
             $table->timestamps();

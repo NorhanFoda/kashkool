@@ -9,6 +9,11 @@ return [
         'monthly' => 'Monthly',
         'per_session' => 'Per session',
     ],
+    'session_source' => [
+        'scheduled' => 'Scheduled',
+        'extra' => 'Extra',
+        'makeup' => 'Makeup',
+    ],
     'weekday' => [
         0 => 'Sunday',
         1 => 'Monday',

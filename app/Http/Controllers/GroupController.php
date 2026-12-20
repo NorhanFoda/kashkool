@@ -65,6 +65,8 @@ class GroupController extends Controller
                 'weekday_label' => Weekday::from($session->date->dayOfWeek)->label(),
                 'start_time' => substr($session->start_time, 0, 5),
                 'end_time' => substr($session->end_time, 0, 5),
+                'source' => $session->source->value,
+                'source_label' => $session->source->label(),
             ]);
 
         return Inertia::render('groups/Edit', [

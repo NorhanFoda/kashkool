@@ -35,4 +35,6 @@ export type UpcomingSession = {
     weekday_label: string;
     start_time: string;
     end_time: string;
+    source: 'scheduled' | 'extra' | 'makeup';
+    source_label: string;
 };

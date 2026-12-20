@@ -3,6 +3,7 @@
 namespace App\Actions\Groups;
 
 use App\Enums\FeeType;
+use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use App\Models\Group;
 use Illuminate\Support\Arr;
@@ -76,7 +77,8 @@ class SaveGroup
      * - a session whose slot is gone is deleted, unless attendance was already recorded for it;
      * - a session whose slot only changed its end time gets the new end time.
      *
-     * Past, held, cancelled and moved sessions are history and stay untouched.
+     * Past, held, cancelled and moved sessions are history and stay untouched, and so do the sessions
+     * added by hand (extra or makeup): they never came from the weekly slots.
      *
      * @param  Collection<int, array{weekday: int, start_time: string, end_time: string}>  $slots
      */
@@ -87,6 +89,7 @@ class SaveGroup
         );
 
         $future = $group->classSessions()
+            ->where('source', SessionSource::SCHEDULED)
             ->where('status', SessionStatus::SCHEDULED)
             ->where('date', '>=', Carbon::today()->toDateString())
             ->withExists('attendances')
