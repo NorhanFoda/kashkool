@@ -10,6 +10,9 @@ Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::resource('groups', GroupController::class)->except('show');
     Route::post('groups/{group}/sessions', [GroupSessionController::class, 'store'])->name('groups.sessions.store');
+    Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])
+        ->scopeBindings()
+        ->name('groups.sessions.cancel');
 });
 
 require __DIR__.'/settings.php';

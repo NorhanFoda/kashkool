@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, router } from '@inertiajs/vue3';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupSessionController from '@/actions/App/Http/Controllers/GroupSessionController';
 import GroupForm from '@/components/groups/GroupForm.vue';
@@ -13,12 +13,18 @@ import { Spinner } from '@/components/ui/spinner';
 import { index } from '@/routes/groups';
 import type { Group, Option, UpcomingSession } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     group: Group;
     weekdays: Option<number>[];
     feeTypes: Option<string>[];
     upcomingSessions: UpcomingSession[];
 }>();
+
+function cancelSession(session: UpcomingSession): void {
+    if (confirm(`هتلغي حصة ${session.weekday_label} ${session.date}. متأكد؟`)) {
+        router.patch(GroupSessionController.cancel.url({ group: props.group.id, classSession: session.id }), {}, { preserveScroll: true });
+    }
+}
 
 defineOptions({
     layout: {
@@ -57,8 +63,14 @@ defineOptions({
                             {{ session.source_label }}
                         </Badge>
                     </span>
-                    <span dir="ltr" class="text-muted-foreground">
-                        {{ session.date }} · {{ session.start_time }} - {{ session.end_time }}
+                    <span class="flex items-center gap-3">
+                        <span dir="ltr" class="text-muted-foreground">
+                            {{ session.date }} · {{ session.start_time }} - {{ session.end_time }}
+                        </span>
+                        <Button type="button" variant="ghost" size="sm" class="text-destructive"
+                            data-test="cancel-session-button" @click="cancelSession(session)">
+                            إلغاء
+                        </Button>
                     </span>
                 </li>
             </ul>
