@@ -24,6 +24,9 @@ export type Group = {
     fee_type_label: string;
     fee_amount: number;
     due_day: number | null;
+    starts_on: string;
+    term_months: number;
+    ends_on: string;
     students_count?: number;
     next_session_date?: string | null;
     schedules: GroupSchedule[];

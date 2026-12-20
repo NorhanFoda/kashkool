@@ -24,6 +24,9 @@ const selectClass =
 
 const feeType = ref<FeeType>(props.group?.fee_type ?? 'monthly');
 
+// en-CA formats the local date as YYYY-MM-DD, which is what a date input expects.
+const today = new Date().toLocaleDateString('en-CA');
+
 const slots = ref<GroupSlot[]>(
     props.group?.schedules.length
         ? props.group.schedules.map((slot) => ({ ...slot }))
@@ -86,7 +89,7 @@ function removeSlot(position: number): void {
                     {{ feeType === 'monthly' ? 'الرسوم الشهرية (جنيه)' : 'سعر الحصة (جنيه)' }}
                 </Label>
                 <Input id="fee_amount" name="fee_amount" type="number" inputmode="decimal"
-                    min="0.01" step="0.01" required dir="ltr" class="text-start"
+                    min="1" required dir="ltr" class="text-start"
                     :default-value="group?.fee_amount" />
                 <InputError :message="errors.fee_amount" />
             </div>
@@ -98,6 +101,29 @@ function removeSlot(position: number): void {
                     :default-value="group?.due_day ?? 1" />
                 <InputError :message="errors.due_day" />
             </div>
+        </div>
+
+        <div class="grid gap-2">
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="starts_on" required>تبدأ الحصص من</Label>
+                    <Input id="starts_on" name="starts_on" type="date" required dir="ltr" class="text-start"
+                        :default-value="group?.starts_on ?? today" />
+                    <InputError :message="errors.starts_on" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="term_months" required>عدد الشهور</Label>
+                    <Input id="term_months" name="term_months" type="number" inputmode="numeric"
+                        min="1" max="12" step="1" required dir="ltr" class="text-start"
+                        :default-value="group?.term_months ?? 3" />
+                    <InputError :message="errors.term_months" />
+                </div>
+            </div>
+
+            <p class="text-sm text-muted-foreground">
+                الحصص بتتجهز من تاريخ البداية لحد آخر الفترة وبعدها بتقف. لما الفترة تخلص، عدّلي التاريخ وعدد الشهور عشان تجددي.
+            </p>
         </div>
 
         <fieldset class="grid gap-3">

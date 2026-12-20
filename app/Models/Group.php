@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
 use App\Enums\FeeType;
+use Carbon\CarbonInterface;
 use Database\Factories\GroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,11 +24,13 @@ use Illuminate\Support\Carbon;
  * @property FeeType $fee_type
  * @property int $fee_amount Piasters.
  * @property int|null $due_day Last day to pay (1 to 7) in the month after the one the fee covers; monthly fees only.
+ * @property CarbonInterface $starts_on First day of the term; sessions are prepared from here.
+ * @property int $term_months Length of the term. Sessions stop at the end of it until the teacher renews it.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string|null $next_session_date Set by the groups index query (withMin).
  */
-#[Fillable(['name', 'subject', 'level', 'fee_type', 'fee_amount', 'due_day'])]
+#[Fillable(['name', 'subject', 'level', 'fee_type', 'fee_amount', 'due_day', 'starts_on', 'term_months'])]
 class Group extends Model
 {
     /** @use HasFactory<GroupFactory> */
@@ -42,7 +45,17 @@ class Group extends Model
             'fee_type' => FeeType::class,
             'fee_amount' => 'integer',
             'due_day' => 'integer',
+            'starts_on' => 'date',
+            'term_months' => 'integer',
         ];
+    }
+
+    /**
+     * Last day of the term: the day before the same date, term_months later.
+     */
+    public function endsOn(): CarbonInterface
+    {
+        return $this->starts_on->toImmutable()->addMonthsNoOverflow($this->term_months)->subDay();
     }
 
     /**

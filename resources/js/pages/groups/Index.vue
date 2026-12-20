@@ -76,6 +76,10 @@ function remove(group: Group): void {
                             </dd>
                         </div>
                         <div class="flex justify-between gap-2">
+                            <dt class="text-muted-foreground">الفترة</dt>
+                            <dd dir="ltr">{{ group.starts_on }} → {{ group.ends_on }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
                             <dt class="text-muted-foreground">أقرب حصة</dt>
                             <dd dir="ltr">{{ group.next_session_date ?? '-' }}</dd>
                         </div>

@@ -5,27 +5,30 @@ namespace App\Actions\Groups;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\Group;
-use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 
 /**
  * Creates the class sessions of a group from its weekly slots.
  *
+ * Only the group's term is covered (starts_on up to endsOn()), and never the past. When the term
+ * ends the teacher renews it by editing the group.
+ *
  * Safe to run repeatedly: the unique index on (group, date, start time) skips what already exists.
  */
 class GenerateSessions
 {
-    /** How many days ahead sessions are prepared. */
-    public const HORIZON_DAYS = 60;
-
     /**
      * @return int Number of sessions created.
      */
-    public function handle(Group $group, ?CarbonInterface $from = null, ?CarbonInterface $to = null): int
+    public function handle(Group $group): int
     {
-        $from ??= Carbon::today();
-        $to ??= Carbon::today()->addDays(self::HORIZON_DAYS);
+        $from = Carbon::today()->max($group->starts_on);
+        $to = $group->endsOn();
+
+        if ($from->gt($to)) {
+            return 0;
+        }
 
         $slots = $group->schedules()->get()->groupBy('weekday');
 

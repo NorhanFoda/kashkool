@@ -138,12 +138,30 @@ test('a cancelled session frees its time for another start time', function () {
         ->assertSessionHasNoErrors();
 });
 
-test('the same start time as a cancelled session of the group is rejected with a clear error', function () {
+test('the same start time as a cancelled session of the group brings that session back', function () {
+    $owner = User::factory()->create();
+    $group = groupWithSaturdaySlot($owner);
+    $this->actingAs($owner);
+    $cancelled = $group->classSessions()->create([
+        'date' => '2026-12-25', 'start_time' => '12:00:00', 'end_time' => '12:30:00', 'status' => SessionStatus::CANCELLED,
+    ]);
+
+    $this->post(route('groups.sessions.store', $group), extraPayload())->assertSessionHasNoErrors();
+
+    $session = ClassSession::query()->sole();
+
+    expect($session->id)->toBe($cancelled->id)
+        ->and($session->status)->toBe(SessionStatus::SCHEDULED)
+        ->and($session->source)->toBe(SessionSource::EXTRA)
+        ->and($session->end_time)->toBe('13:00:00');
+});
+
+test('the same start time as a moved session of the group is rejected with a clear error', function () {
     $owner = User::factory()->create();
     $group = groupWithSaturdaySlot($owner);
     $this->actingAs($owner);
     $group->classSessions()->create([
-        'date' => '2026-12-25', 'start_time' => '12:00:00', 'end_time' => '13:00:00', 'status' => SessionStatus::CANCELLED,
+        'date' => '2026-12-25', 'start_time' => '12:00:00', 'end_time' => '13:00:00', 'status' => SessionStatus::MOVED,
     ]);
 
     $this->post(route('groups.sessions.store', $group), extraPayload())

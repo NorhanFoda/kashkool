@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\Group;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -48,9 +49,9 @@ class ExtraSessionRequest extends FormRequest
                 /** @var Group $group */
                 $group = $this->route('group');
 
-                // A cancelled or moved session still holds its row, and a group cannot have two rows
-                // with the same date and start time.
-                if ($group->classSessions()->whereDate('date', $date)->where('start_time', $start)->exists()) {
+                // A moved session keeps its row (it points to its makeup), and a group cannot have two rows
+                // with the same date and start time. A cancelled one is brought back by AddExtraSession.
+                if ($group->classSessions()->whereDate('date', $date)->where('start_time', $start)->where('status', SessionStatus::MOVED)->exists()) {
                     $validator->errors()->add('start_time', __('groups.session_exists'));
                 }
             },

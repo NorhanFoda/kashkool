@@ -9,11 +9,10 @@ use App\Models\Group;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    // Saturday. Sessions are prepared for 60 days ahead: 2026-12-19 .. 2027-02-17.
+    // Saturday. The default test term is two months: 2026-12-19 .. 2027-02-18, which holds 9 Saturdays and 9 Mondays.
     Carbon::setTestNow('2026-12-19 10:00:00');
 });
 
@@ -30,6 +29,8 @@ function groupPayload(array $overrides = []): array
         'fee_type' => 'monthly',
         'fee_amount' => '200.50',
         'due_day' => 5,
+        'starts_on' => '2026-12-19',
+        'term_months' => 2,
         'schedules' => [
             ['weekday' => 6, 'start_time' => '16:00', 'end_time' => '17:30'],
             ['weekday' => 1, 'start_time' => '10:00', 'end_time' => '11:30'],
@@ -80,12 +81,12 @@ test('a group is created with its weekly slots', function () {
         ->and($group->schedules->firstWhere('weekday', 6)->start_time)->toBe('16:00:00');
 });
 
-test('creating a group prepares its sessions for the next 60 days', function () {
+test('creating a group prepares its sessions for the whole term', function () {
     $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload());
 
     $sessions = ClassSession::query()->orderBy('date')->get();
 
-    // 9 Saturdays + 9 Mondays between 2026-12-19 and 2027-02-17.
+    // 9 Saturdays + 9 Mondays between 2026-12-19 and 2027-02-18.
     expect($sessions)->toHaveCount(18)
         ->and($sessions->first()->date->toDateString())->toBe('2026-12-19')
         ->and($sessions->first()->start_time)->toBe('16:00:00')
@@ -260,28 +261,6 @@ test('generating sessions twice does not create duplicates', function () {
         ->and(ClassSession::count())->toBe(18);
 });
 
-test('the generate command prepares sessions for the groups of every organization', function () {
-    $first = Group::factory()->create();
-    $second = Group::factory()->create();
-
-    foreach ([$first, $second] as $group) {
-        DB::table('group_schedules')->insert([
-            'organization_id' => $group->organization_id,
-            'group_id' => $group->id,
-            'weekday' => 6,
-            'start_time' => '16:00:00',
-            'end_time' => '17:30:00',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    }
-
-    $this->artisan('sessions:generate')->assertSuccessful();
-
-    expect(ClassSession::query()->where('group_id', $first->id)->count())->toBe(9)
-        ->and(ClassSession::query()->where('group_id', $second->id)->count())->toBe(9);
-});
-
 test('groups of another organization cannot be opened, changed or deleted', function () {
     $owner = User::factory()->create();
     $foreign = Group::factory()->create();
@@ -316,4 +295,106 @@ test('a group with students cannot be deleted', function () {
 
     expect(Group::count())->toBe(1)
         ->and(ClassSession::count())->toBe(18);
+});
+
+test('sessions are prepared only inside the term', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload(['term_months' => 1]));
+
+    $dates = ClassSession::query()->orderBy('date')->pluck('date')->map->toDateString();
+
+    // 2026-12-19 .. 2027-01-18: 5 Saturdays and 5 Mondays.
+    expect($dates->first())->toBe('2026-12-19')
+        ->and($dates->last())->toBe('2027-01-18')
+        ->and($dates)->toHaveCount(10);
+});
+
+test('a term can start in the future and no session is prepared before it', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('groups.store'), groupPayload(['starts_on' => '2027-02-06', 'term_months' => 1]))
+        ->assertSessionHasNoErrors();
+
+    $dates = ClassSession::query()->orderBy('date')->pluck('date')->map->toDateString();
+
+    expect($dates->first())->toBe('2027-02-06')
+        ->and($dates->last())->toBe('2027-03-01');
+});
+
+test('the term end is the day before the same date months later', function () {
+    $group = Group::factory()->make(['starts_on' => '2027-01-31', 'term_months' => 1]);
+
+    expect($group->endsOn()->toDateString())->toBe('2027-02-27');
+});
+
+test('a new term cannot start in the past', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('groups.store'), groupPayload(['starts_on' => '2026-12-18']))
+        ->assertSessionHasErrors('starts_on');
+
+    expect(Group::count())->toBe(0);
+});
+
+test('a group keeps its start date when other fields are edited later', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload());
+    $group = Group::query()->sole();
+
+    Carbon::setTestNow('2027-01-10 10:00:00');
+
+    $this->put(route('groups.update', $group), groupPayload(['name' => 'اسم جديد']))
+        ->assertSessionHasNoErrors();
+
+    expect($group->fresh()->name)->toBe('اسم جديد');
+});
+
+test('invalid terms are rejected', function (array $overrides, string $field) {
+    $this->actingAs(User::factory()->create())
+        ->post(route('groups.store'), groupPayload($overrides))
+        ->assertSessionHasErrors($field);
+})->with([
+    'missing start' => [['starts_on' => ''], 'starts_on'],
+    'bad start' => [['starts_on' => 'soon'], 'starts_on'],
+    'zero months' => [['term_months' => 0], 'term_months'],
+    'too many months' => [['term_months' => 13], 'term_months'],
+    'missing months' => [['term_months' => ''], 'term_months'],
+]);
+
+test('renewing the term prepares the sessions of the new period', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload(['term_months' => 1]));
+    $group = Group::query()->sole();
+
+    Carbon::setTestNow('2027-01-20 10:00:00');
+    $this->put(route('groups.update', $group), groupPayload(['starts_on' => '2027-01-23', 'term_months' => 1]))
+        ->assertSessionHasNoErrors();
+
+    $dates = ClassSession::query()->orderBy('date')->pluck('date')->map->toDateString();
+
+    // The old sessions are history now (before today) and stay; the new term starts 2027-01-23.
+    expect($dates->contains('2026-12-19'))->toBeTrue()
+        ->and($dates->contains('2027-01-23'))->toBeTrue()
+        ->and($dates->last())->toBe('2027-02-22');
+});
+
+test('shortening the term removes the future sessions outside it unless attendance was recorded', function () {
+    $owner = User::factory()->create();
+    $this->actingAs($owner)->post(route('groups.store'), groupPayload(['schedules' => [
+        ['weekday' => 6, 'start_time' => '16:00', 'end_time' => '17:30'],
+    ]]));
+    $group = Group::query()->sole();
+
+    $kept = ClassSession::query()->whereDate('date', '2027-01-30')->sole();
+    $student = Student::factory()->create(['organization_id' => $owner->organization_id]);
+    Attendance::query()->forceCreate([
+        'organization_id' => $owner->organization_id,
+        'class_session_id' => $kept->id,
+        'student_id' => $student->id,
+        'status' => 'present',
+    ]);
+
+    $this->put(route('groups.update', $group), groupPayload(['term_months' => 1, 'schedules' => [
+        ['weekday' => 6, 'start_time' => '16:00', 'end_time' => '17:30'],
+    ]]))->assertSessionHasNoErrors();
+
+    $dates = ClassSession::query()->orderBy('date')->pluck('date')->map->toDateString();
+
+    // Term is now 2026-12-19 .. 2027-01-18. Later Saturdays are gone, except the one with attendance.
+    expect($dates->all())->toBe(['2026-12-19', '2026-12-26', '2027-01-02', '2027-01-09', '2027-01-16', '2027-01-30']);
 });

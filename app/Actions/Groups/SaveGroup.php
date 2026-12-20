@@ -74,7 +74,8 @@ class SaveGroup
 
     /**
      * Brings the future generated sessions in line with the new slots:
-     * - a session whose slot is gone is deleted, unless attendance was already recorded for it;
+     * - a session whose slot is gone, or that falls outside the term, is deleted, unless attendance
+     *   was already recorded for it;
      * - a session whose slot only changed its end time gets the new end time.
      *
      * Past, held, cancelled and moved sessions are history and stay untouched, and so do the sessions
@@ -87,6 +88,9 @@ class SaveGroup
         $endTimes = $slots->mapWithKeys(
             fn (array $slot): array => [$slot['weekday'].'|'.$slot['start_time'] => $slot['end_time']],
         );
+
+        $startsOn = $group->starts_on;
+        $endsOn = $group->endsOn();
 
         $future = $group->classSessions()
             ->where('source', SessionSource::SCHEDULED)
@@ -101,7 +105,9 @@ class SaveGroup
         foreach ($future as $session) {
             $key = $session->date->dayOfWeek.'|'.$session->start_time;
 
-            if (! $endTimes->has($key)) {
+            $outsideTerm = $session->date->lt($startsOn) || $session->date->gt($endsOn);
+
+            if ($outsideTerm || ! $endTimes->has($key)) {
                 if (! $session->attendances_exists) {
                     $obsolete[] = $session->id;
                 }

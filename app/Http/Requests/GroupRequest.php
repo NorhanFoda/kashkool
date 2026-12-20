@@ -4,9 +4,12 @@ namespace App\Http\Requests;
 
 use App\Enums\FeeType;
 use App\Enums\Weekday;
+use App\Models\Group;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Date;
 use Illuminate\Validation\Validator;
 
 class GroupRequest extends FormRequest
@@ -38,11 +41,27 @@ class GroupRequest extends FormRequest
                 'integer',
                 'between:1,7',
             ],
+            'starts_on' => ['required', $this->startsOnRule()],
+            'term_months' => ['required', 'integer', 'between:1,12'],
             'schedules' => ['required', 'array', 'min:1', 'max:14'],
             'schedules.*.weekday' => ['required', Rule::enum(Weekday::class)],
             'schedules.*.start_time' => ['required', 'date_format:H:i'],
             'schedules.*.end_time' => ['required', 'date_format:H:i', 'after:schedules.*.start_time'],
         ];
+    }
+
+    /**
+     * A new term cannot start in the past, but a group keeps its current start date when only other
+     * fields change.
+     */
+    private function startsOnRule(): Date
+    {
+        $rule = Rule::date()->format('Y-m-d');
+        $group = $this->route('group');
+
+        $unchanged = $group instanceof Group && $group->starts_on->toDateString() === $this->input('starts_on');
+
+        return $unchanged ? $rule : $rule->afterOrEqual(Carbon::today());
     }
 
     /**

@@ -25,6 +25,8 @@ class GroupFactory extends Factory
             'fee_type' => FeeType::MONTHLY,
             'fee_amount' => 20000,
             'due_day' => 1,
+            'starts_on' => now()->toDateString(),
+            'term_months' => 3,
         ];
     }
 

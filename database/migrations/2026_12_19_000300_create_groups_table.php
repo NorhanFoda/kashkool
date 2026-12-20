@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('fee_type', 20)->default(FeeType::MONTHLY->value);
             $table->unsignedInteger('fee_amount')->default(0); // piasters
             $table->unsignedTinyInteger('due_day')->nullable(); // day of month, monthly fees only
+            $table->date('starts_on'); // first day of the term sessions are prepared for
+            $table->unsignedTinyInteger('term_months'); // length of the term, in months
             $table->timestamps();
 
             $table->index(['organization_id', 'name']);
