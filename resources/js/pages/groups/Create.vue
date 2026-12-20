@@ -8,6 +8,7 @@ import type { Option } from '@/types';
 
 defineProps<{
     weekdays: Option<number>[];
+    feeTypes: Option<string>[];
 }>();
 
 defineOptions({
@@ -28,6 +29,6 @@ defineOptions({
             description="حدد المادة والمواعيد الأسبوعية، والحصص هتتجهز تلقائياً." />
 
         <GroupForm :form-props="GroupController.store.form()"
-            :weekdays="weekdays" submit-label="إنشاء المجموعة" />
+            :weekdays="weekdays" :fee-types="feeTypes" submit-label="إنشاء المجموعة" />
     </div>
 </template>

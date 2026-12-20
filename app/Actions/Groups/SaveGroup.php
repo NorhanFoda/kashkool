@@ -2,6 +2,7 @@
 
 namespace App\Actions\Groups;
 
+use App\Enums\FeeType;
 use App\Enums\SessionStatus;
 use App\Models\Group;
 use Illuminate\Support\Arr;
@@ -22,7 +23,7 @@ class SaveGroup
     public function handle(Group $group, array $data): Group
     {
         return DB::transaction(function () use ($group, $data): Group {
-            $group->fill(Arr::except($data, 'schedules'))->save();
+            $group->fill($this->groupAttributes($data))->save();
 
             $slots = $this->normalizeSlots($data['schedules']);
 
@@ -34,6 +35,24 @@ class SaveGroup
 
             return $group;
         });
+    }
+
+    /**
+     * The fee is entered in pounds and stored in piasters; only monthly fees have a due day.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function groupAttributes(array $data): array
+    {
+        $attributes = Arr::except($data, 'schedules');
+        $attributes['fee_amount'] = (int) round((float) $data['fee_amount'] * 100);
+
+        if ($data['fee_type'] === FeeType::PER_SESSION->value) {
+            $attributes['due_day'] = null;
+        }
+
+        return $attributes;
     }
 
     /**

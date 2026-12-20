@@ -69,6 +69,13 @@ function remove(group: Group): void {
                             <dd>{{ group.students_count }}</dd>
                         </div>
                         <div class="flex justify-between gap-2">
+                            <dt class="text-muted-foreground">الرسوم</dt>
+                            <dd>
+                                {{ group.fee_amount }} جنيه · {{ group.fee_type_label }}
+                                <template v-if="group.due_day"> · آخر موعد يوم {{ group.due_day }} من الشهر التالي</template>
+                            </dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
                             <dt class="text-muted-foreground">أقرب حصة</dt>
                             <dd dir="ltr">{{ group.next_session_date ?? '-' }}</dd>
                         </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Groups\SaveGroup;
+use App\Enums\FeeType;
 use App\Enums\SessionStatus;
 use App\Enums\Weekday;
 use App\Http\Requests\GroupRequest;
@@ -98,12 +99,13 @@ class GroupController extends Controller
     }
 
     /**
-     * @return array{weekdays: list<array{value: int, label: string}>}
+     * @return array{weekdays: list<array{value: int, label: string}>, feeTypes: list<array{value: string, label: string}>}
      */
     private function formOptions(): array
     {
         return [
             'weekdays' => Weekday::options(),
+            'feeTypes' => FeeType::options(),
         ];
     }
 }

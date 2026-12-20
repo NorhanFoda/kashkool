@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\FeeType;
 use App\Enums\Weekday;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +12,16 @@ use Illuminate\Validation\Validator;
 class GroupRequest extends FormRequest
 {
     /**
+     * Only monthly fees have a due day, so it is dropped for per-session fees before it is validated.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('fee_type') === FeeType::PER_SESSION->value) {
+            $this->merge(['due_day' => null]);
+        }
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -19,6 +30,14 @@ class GroupRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'subject' => ['required', 'string', 'max:255'],
             'level' => ['required', 'string', 'max:255'],
+            'fee_type' => ['required', Rule::enum(FeeType::class)],
+            'fee_amount' => ['required', 'numeric', 'gt:0', 'max:100000', 'decimal:0,2'],
+            'due_day' => [
+                Rule::requiredIf(fn (): bool => $this->input('fee_type') === FeeType::MONTHLY->value),
+                'nullable',
+                'integer',
+                'between:1,7',
+            ],
             'schedules' => ['required', 'array', 'min:1', 'max:14'],
             'schedules.*.weekday' => ['required', Rule::enum(Weekday::class)],
             'schedules.*.start_time' => ['required', 'date_format:H:i'],

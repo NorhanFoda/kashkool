@@ -5,6 +5,10 @@ return [
         'center' => 'مركز',
         'school' => 'مدرسة',
     ],
+    'fee_type' => [
+        'monthly' => 'شهري',
+        'per_session' => 'بالحصة',
+    ],
     'weekday' => [
         0 => 'الأحد',
         1 => 'الاثنين',

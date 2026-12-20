@@ -13,11 +13,17 @@ export type GroupSchedule = GroupSlot & {
     weekday_label: string;
 };
 
+export type FeeType = 'monthly' | 'per_session';
+
 export type Group = {
     id: number;
     name: string;
     subject: string;
     level: string | null;
+    fee_type: FeeType;
+    fee_type_label: string;
+    fee_amount: number;
+    due_day: number | null;
     students_count?: number;
     next_session_date?: string | null;
     schedules: GroupSchedule[];

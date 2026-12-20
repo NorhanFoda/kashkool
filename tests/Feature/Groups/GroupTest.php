@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Groups\GenerateSessions;
+use App\Enums\FeeType;
 use App\Models\Attendance;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
@@ -26,6 +27,9 @@ function groupPayload(array $overrides = []): array
         'name' => 'رياضيات - الصف الخامس',
         'subject' => 'رياضيات',
         'level' => 'الصف الخامس',
+        'fee_type' => 'monthly',
+        'fee_amount' => '200.50',
+        'due_day' => 5,
         'schedules' => [
             ['weekday' => 6, 'start_time' => '16:00', 'end_time' => '17:30'],
             ['weekday' => 1, 'start_time' => '10:00', 'end_time' => '11:30'],
@@ -101,6 +105,13 @@ test('invalid groups are rejected', function (array $overrides, string $errorKey
     'missing name' => [['name' => ''], 'name'],
     'missing subject' => [['subject' => ''], 'subject'],
     'missing level' => [['level' => ''], 'level'],
+    'missing fee type' => [['fee_type' => ''], 'fee_type'],
+    'unknown fee type' => [['fee_type' => 'package'], 'fee_type'],
+    'zero fee' => [['fee_amount' => '0'], 'fee_amount'],
+    'fee with three decimals' => [['fee_amount' => '10.123'], 'fee_amount'],
+    'monthly without due day' => [['due_day' => null], 'due_day'],
+    'due day too late' => [['due_day' => 8], 'due_day'],
+    'due day too early' => [['due_day' => 0], 'due_day'],
     'no slots' => [['schedules' => []], 'schedules'],
     'unknown weekday' => [['schedules' => [['weekday' => 9, 'start_time' => '16:00', 'end_time' => '17:00']]], 'schedules.0.weekday'],
     'bad time format' => [['schedules' => [['weekday' => 6, 'start_time' => '4pm', 'end_time' => '17:00']]], 'schedules.0.start_time'],
@@ -110,6 +121,69 @@ test('invalid groups are rejected', function (array $overrides, string $errorKey
         ['weekday' => 6, 'start_time' => '16:00', 'end_time' => '18:00'],
     ]], 'schedules'],
 ]);
+
+test('the fee is stored in piasters', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload());
+
+    $group = Group::query()->sole();
+
+    expect($group->fee_type)->toBe(FeeType::MONTHLY)
+        ->and($group->fee_amount)->toBe(20050)
+        ->and($group->due_day)->toBe(5);
+});
+
+test('a per session group ignores the due day', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload([
+        'fee_type' => 'per_session',
+        'fee_amount' => '50',
+        'due_day' => 10,
+    ]))->assertSessionHasNoErrors();
+
+    $group = Group::query()->sole();
+
+    expect($group->fee_type)->toBe(FeeType::PER_SESSION)
+        ->and($group->fee_amount)->toBe(5000)
+        ->and($group->due_day)->toBeNull();
+});
+
+test('a per session group does not need a due day', function () {
+    $this->actingAs(User::factory()->create())->post(route('groups.store'), groupPayload([
+        'fee_type' => 'per_session',
+        'fee_amount' => '50',
+        'due_day' => null,
+    ]))->assertSessionHasNoErrors();
+
+    expect(Group::query()->sole()->due_day)->toBeNull();
+});
+
+test('changing a monthly group to per session clears its due day', function () {
+    $owner = User::factory()->create();
+    $this->actingAs($owner)->post(route('groups.store'), groupPayload());
+    $group = Group::query()->sole();
+
+    $this->put(route('groups.update', $group), groupPayload([
+        'fee_type' => 'per_session',
+        'fee_amount' => '60',
+    ]))->assertSessionHasNoErrors();
+
+    expect($group->refresh()->due_day)->toBeNull()
+        ->and($group->fee_amount)->toBe(6000);
+});
+
+test('the pages receive the fee in pounds and the fee type options', function () {
+    $owner = User::factory()->create();
+    $this->actingAs($owner)->post(route('groups.store'), groupPayload());
+    $group = Group::query()->sole();
+
+    $this->get(route('groups.create'))->assertInertia(fn (Assert $page) => $page
+        ->has('feeTypes', 2)
+        ->where('feeTypes.0', ['value' => 'monthly', 'label' => 'شهري']));
+
+    $this->get(route('groups.edit', $group))->assertInertia(fn (Assert $page) => $page
+        ->where('group.fee_type', 'monthly')
+        ->where('group.fee_amount', 200.5)
+        ->where('group.due_day', 5));
+});
 
 test('the edit page shows the group with its slots and upcoming sessions', function () {
     $owner = User::factory()->create();

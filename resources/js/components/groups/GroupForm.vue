@@ -9,17 +9,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { index } from '@/routes/groups';
-import type { Group, GroupSlot, Option } from '@/types';
+import type { FeeType, Group, GroupSlot, Option } from '@/types';
 
 const props = defineProps<{
     formProps: { action: string; method: 'get' | 'post' | 'put' | 'patch' | 'delete' };
     weekdays: Option<number>[];
+    feeTypes: Option<string>[];
     submitLabel: string;
     group?: Group;
 }>();
 
 const selectClass =
     'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
+
+const feeType = ref<FeeType>(props.group?.fee_type ?? 'monthly');
 
 const slots = ref<GroupSlot[]>(
     props.group?.schedules.length
@@ -64,6 +67,36 @@ function removeSlot(position: number): void {
                 <Input id="level" name="level" type="text" required
                     :default-value="group?.level ?? ''" placeholder="مثال: الصف الخامس" />
                 <InputError :message="errors.level" />
+            </div>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-3">
+            <div class="grid gap-2">
+                <Label for="fee_type" required>نوع الرسوم</Label>
+                <select id="fee_type" v-model="feeType" name="fee_type" :class="selectClass">
+                    <option v-for="type in feeTypes" :key="type.value" :value="type.value">
+                        {{ type.label }}
+                    </option>
+                </select>
+                <InputError :message="errors.fee_type" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="fee_amount" required>
+                    {{ feeType === 'monthly' ? 'الرسوم الشهرية (جنيه)' : 'سعر الحصة (جنيه)' }}
+                </Label>
+                <Input id="fee_amount" name="fee_amount" type="number" inputmode="decimal"
+                    min="0.01" step="0.01" required dir="ltr" class="text-start"
+                    :default-value="group?.fee_amount" />
+                <InputError :message="errors.fee_amount" />
+            </div>
+
+            <div v-if="feeType === 'monthly'" class="grid gap-2">
+                <Label for="due_day" required>آخر موعد للدفع (يوم 1 - 7 من الشهر اللي بعده)</Label>
+                <Input id="due_day" name="due_day" type="number" inputmode="numeric"
+                    min="1" max="7" step="1" required dir="ltr" class="text-start"
+                    :default-value="group?.due_day ?? 1" />
+                <InputError :message="errors.due_day" />
             </div>
         </div>
 

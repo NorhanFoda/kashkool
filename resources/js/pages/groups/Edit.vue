@@ -9,6 +9,7 @@ import type { Group, Option, UpcomingSession } from '@/types';
 defineProps<{
     group: Group;
     weekdays: Option<number>[];
+    feeTypes: Option<string>[];
     upcomingSessions: UpcomingSession[];
 }>();
 
@@ -28,7 +29,7 @@ defineOptions({
                 description="لو غيّرت المواعيد، الحصص القادمة اللي لسه مفيهاش حضور هتتحدث." />
 
             <GroupForm :form-props="GroupController.update.form(group.id)"
-                :group="group" :weekdays="weekdays"
+                :group="group" :weekdays="weekdays" :fee-types="feeTypes"
                 submit-label="حفظ التعديلات" />
         </div>
 

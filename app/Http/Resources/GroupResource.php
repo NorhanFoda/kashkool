@@ -23,6 +23,10 @@ class GroupResource extends JsonResource
             'name' => $this->name,
             'subject' => $this->subject,
             'level' => $this->level,
+            'fee_type' => $this->fee_type->value,
+            'fee_type_label' => $this->fee_type->label(),
+            'fee_amount' => $this->fee_amount / 100,
+            'due_day' => $this->due_day,
             'students_count' => $this->whenCounted('enrollments'),
             'next_session_date' => $this->when(isset($this->next_session_date), fn () => $this->next_session_date),
             'schedules' => $this->schedules

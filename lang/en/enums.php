@@ -5,6 +5,10 @@ return [
         'center' => 'Center',
         'school' => 'Tutor / School',
     ],
+    'fee_type' => [
+        'monthly' => 'Monthly',
+        'per_session' => 'Per session',
+    ],
     'weekday' => [
         0 => 'Sunday',
         1 => 'Monday',

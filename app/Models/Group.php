@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $level
  * @property FeeType $fee_type
  * @property int $fee_amount Piasters.
- * @property int|null $due_day Day of month, monthly fees only.
+ * @property int|null $due_day Last day to pay (1 to 7) in the month after the one the fee covers; monthly fees only.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string|null $next_session_date Set by the groups index query (withMin).
