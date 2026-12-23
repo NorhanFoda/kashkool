@@ -9,4 +9,9 @@ enum MessageStatus: string
     case SENT_MARKED = 'sent_marked';
     case FAILED = 'failed';
     case SKIPPED = 'skipped';
+
+    public function label(): string
+    {
+        return __('enums.message_status.'.$this->value);
+    }
 }

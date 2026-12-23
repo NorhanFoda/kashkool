@@ -20,6 +20,22 @@ return [
         'cancelled' => 'Cancelled',
         'moved' => 'Moved',
     ],
+    'message_type' => [
+        'absence' => 'Absence',
+        'lateness' => 'Lateness',
+        'payment_reminder' => 'Payment reminder',
+        'lesson_content' => 'Lesson content',
+        'grade' => 'Grade',
+        'session_change' => 'Session change',
+        'monthly_report' => 'Monthly report',
+    ],
+    'message_status' => [
+        'prepared' => 'Prepared',
+        'opened' => 'WhatsApp opened',
+        'sent_marked' => 'Sent',
+        'failed' => 'Failed',
+        'skipped' => 'Skipped',
+    ],
     'fee_type' => [
         'monthly' => 'Monthly',
         'per_session' => 'Per session',

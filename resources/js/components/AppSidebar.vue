@@ -4,6 +4,7 @@ import {
     CalendarDays,
     GraduationCap,
     LayoutGrid,
+    MessageSquare,
     Users,
     UsersRound,
 } from '@lucide/vue';
@@ -22,6 +23,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
+import { edit as editNotifications } from '@/routes/notifications';
 import { index as sessionsIndex } from '@/routes/sessions';
 import { index as studentsIndex } from '@/routes/students';
 import type { NavItem } from '@/types';
@@ -51,6 +53,11 @@ const mainNavItems: NavItem[] = [
         title: 'أولياء الأمور',
         href: guardiansIndex(),
         icon: UsersRound,
+    },
+    {
+        title: 'قوالب الرسائل',
+        href: editNotifications(),
+        icon: MessageSquare,
     },
 ];
 </script>

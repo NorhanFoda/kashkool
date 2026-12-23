@@ -14,8 +14,11 @@ return new class extends Migration
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('guardian_id')->constrained()->cascadeOnDelete();
             $table->foreignId('student_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('class_session_id')->nullable()->constrained('class_sessions')->nullOnDelete();
             $table->string('type', 30);
             $table->text('body');
+            // True once the teacher rewrote this one message, so re-preparing never overwrites it.
+            $table->boolean('body_edited')->default(false);
             $table->string('status', 20)->default(MessageStatus::PREPARED->value);
             $table->timestamp('scheduled_for')->nullable();
             $table->timestamp('sent_at')->nullable();
@@ -25,6 +28,9 @@ return new class extends Migration
             $table->index(['organization_id', 'guardian_id']);
             $table->index(['organization_id', 'student_id']);
             $table->index(['organization_id', 'created_at']);
+            $table->index(['organization_id', 'class_session_id']);
+            // One absence or lateness message per guardian, student and session (NULLs of other types never clash).
+            $table->unique(['organization_id', 'class_session_id', 'student_id', 'guardian_id', 'type'], 'messages_session_unique');
         });
     }
 

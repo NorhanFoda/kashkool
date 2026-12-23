@@ -1,0 +1,40 @@
+export type MessageStatus =
+    | 'prepared'
+    | 'opened'
+    | 'sent_marked'
+    | 'failed'
+    | 'skipped';
+
+export type SessionMessage = {
+    id: number;
+    type: 'absence' | 'lateness';
+    type_label: string;
+    status: MessageStatus;
+    status_label: string;
+    student_name: string | null;
+    guardian_name: string;
+    guardian_relation: string | null;
+    body: string;
+    body_edited: boolean;
+    can_edit_body: boolean;
+    can_reset_body: boolean;
+    session?: { id: number; group_name: string; date: string } | null;
+    whatsapp_url: string | null;
+};
+
+export type NotificationSettings = {
+    absence: boolean;
+    lateness: boolean;
+};
+
+export type MessagePlaceholder = {
+    key: string;
+    label: string;
+    sample: string;
+};
+
+export type MessageTemplates = {
+    templates: { absence: string; lateness: string };
+    defaults: { absence: string; lateness: string };
+    placeholders: MessagePlaceholder[];
+};

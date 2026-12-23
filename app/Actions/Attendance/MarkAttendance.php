@@ -2,6 +2,7 @@
 
 namespace App\Actions\Attendance;
 
+use App\Actions\Messages\PrepareAttendanceMessages;
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\ClassSession;
@@ -11,11 +12,15 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Records one student's attendance for a session: one row per session and student, changed in place on
- * every later tap. The first record makes the session held.
+ * every later tap. The first record makes the session held, and the absence and lateness messages are kept
+ * in line with it.
  */
 class MarkAttendance
 {
-    public function __construct(private readonly MarkSessionHeld $markSessionHeld) {}
+    public function __construct(
+        private readonly MarkSessionHeld $markSessionHeld,
+        private readonly PrepareAttendanceMessages $prepareMessages,
+    ) {}
 
     /**
      * Returns false when nothing was saved: the session does not accept attendance (cancelled, moved,
@@ -41,6 +46,9 @@ class MarkAttendance
             );
 
             $this->markSessionHeld->handle($current);
+
+            // The absence and lateness messages follow the attendance, so they are ready without a separate step.
+            $this->prepareMessages->handle($current);
 
             return true;
         });

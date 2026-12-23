@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Groups\SaveGroup;
+use App\Actions\Messages\PrepareRecentAttendanceMessages;
 use App\Enums\AttendanceStatus;
 use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
@@ -68,6 +69,9 @@ class DemoCenterSeeder extends Seeder
         $this->createHistory($groups['math'], $owner, withMakeup: true);
         $this->createHistory($groups['science'], $owner);
         $this->createHistory($groups['arabic'], $owner, leaveLatestUnmarked: true);
+
+        // Absent and late students of the last 30 days already have their messages ready.
+        app(PrepareRecentAttendanceMessages::class)->handle();
 
         Auth::forgetGuards();
     }

@@ -11,4 +11,9 @@ enum MessageType: string
     case GRADE = 'grade';
     case SESSION_CHANGE = 'session_change';
     case MONTHLY_REPORT = 'monthly_report';
+
+    public function label(): string
+    {
+        return __('enums.message_type.'.$this->value);
+    }
 }

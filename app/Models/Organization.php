@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MessageType;
 use App\Enums\OrganizationType;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,6 +37,47 @@ class Organization extends Model
         return [
             'type' => OrganizationType::class,
             'settings' => 'array',
+        ];
+    }
+
+    /**
+     * Whether messages of this type are prepared. Every type is on until the owner switches it off.
+     */
+    public function notificationEnabled(MessageType $type): bool
+    {
+        return (bool) data_get($this->settings, 'notifications.'.$type->value, true);
+    }
+
+    /**
+     * The text of a message type: the one the owner wrote, or the default.
+     */
+    public function messageTemplate(MessageType $type): string
+    {
+        $custom = data_get($this->settings, 'notifications.templates.'.$type->value);
+
+        return is_string($custom) && trim($custom) !== '' ? $custom : self::defaultTemplate($type);
+    }
+
+    /**
+     * The built-in text of a message type. Always Arabic, whatever the app language.
+     */
+    public static function defaultTemplate(MessageType $type): string
+    {
+        $text = __('messages.'.$type->value, [], 'ar');
+
+        return is_string($text) ? $text : '';
+    }
+
+    /**
+     * The absence and lateness toggles.
+     *
+     * @return array{absence: bool, lateness: bool}
+     */
+    public function notificationSettings(): array
+    {
+        return [
+            'absence' => $this->notificationEnabled(MessageType::ABSENCE),
+            'lateness' => $this->notificationEnabled(MessageType::LATENESS),
         ];
     }
 

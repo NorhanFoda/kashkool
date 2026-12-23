@@ -20,6 +20,22 @@ return [
         'cancelled' => 'ملغاة',
         'moved' => 'مؤجلة',
     ],
+    'message_type' => [
+        'absence' => 'غياب',
+        'lateness' => 'تأخير',
+        'payment_reminder' => 'تذكير بالدفع',
+        'lesson_content' => 'محتوى الحصة',
+        'grade' => 'درجة',
+        'session_change' => 'تغيير حصة',
+        'monthly_report' => 'تقرير شهري',
+    ],
+    'message_status' => [
+        'prepared' => 'جاهزة',
+        'opened' => 'اتفتح واتساب',
+        'sent_marked' => 'تم الإرسال',
+        'failed' => 'فشلت',
+        'skipped' => 'اتخطت',
+    ],
     'fee_type' => [
         'monthly' => 'شهري',
         'per_session' => 'بالحصة',

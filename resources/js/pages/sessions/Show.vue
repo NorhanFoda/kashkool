@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { show as showGroup } from '@/routes/groups';
 import { index } from '@/routes/sessions';
+import { prepare } from '@/routes/sessions/messages';
 import { present, update } from '@/routes/sessions/attendance';
 import type { AttendanceStatus, RosterStudent, SessionDetails } from '@/types';
 
@@ -118,6 +119,10 @@ function markAllPresent(): void {
         },
     );
 }
+
+function prepareMessages(): void {
+    router.post(prepare.url({ classSession: props.session.id }));
+}
 </script>
 
 <template>
@@ -160,7 +165,7 @@ function markAllPresent(): void {
             الحضور مقفول للحصة دي: يا إما لسه ما بدأتش، يا إما اتلغت أو اتأجلت.
         </p>
 
-        <div v-if="session.can_mark" class="flex gap-2">
+        <div v-if="session.can_mark" class="flex flex-wrap gap-2">
             <Button
                 variant="outline"
                 :disabled="counts.unmarked === 0 || editingLocked"
@@ -168,6 +173,15 @@ function markAllPresent(): void {
                 @click="markAllPresent"
             >
                 الكل حاضر
+            </Button>
+
+            <Button
+                variant="outline"
+                :disabled="counts.absent + counts.late === 0"
+                data-test="prepare-messages"
+                @click="prepareMessages"
+            >
+                رسائل الغياب والتأخير
             </Button>
         </div>
 

@@ -17,18 +17,39 @@ use Illuminate\Support\Carbon;
  * @property int $organization_id
  * @property int $guardian_id
  * @property int|null $student_id
+ * @property int|null $class_session_id The session an absence or lateness message is about.
  * @property MessageType $type
  * @property string $body
+ * @property bool $body_edited The teacher rewrote this message by hand.
  * @property MessageStatus $status
  * @property Carbon|null $scheduled_for
  * @property Carbon|null $sent_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guardian_id', 'student_id', 'type', 'body', 'status', 'scheduled_for', 'sent_at'])]
+#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
     use BelongsToOrganization;
+
+    /** The placeholders a message template may use, written {student} and so on. */
+    public const PLACEHOLDERS = ['student', 'group', 'day', 'date', 'center'];
+
+    /**
+     * Fills the {placeholders} of a template. Anything else in the text stays as it is.
+     *
+     * @param  array<string, string>  $values  Placeholder name => value.
+     */
+    public static function renderTemplate(string $template, array $values): string
+    {
+        $replacements = [];
+
+        foreach ($values as $name => $value) {
+            $replacements['{'.$name.'}'] = $value;
+        }
+
+        return strtr($template, $replacements);
+    }
 
     /**
      * @return array<string, string>
@@ -38,6 +59,7 @@ class Message extends Model
         return [
             'type' => MessageType::class,
             'status' => MessageStatus::class,
+            'body_edited' => 'boolean',
             'scheduled_for' => 'datetime',
             'sent_at' => 'datetime',
         ];
@@ -57,5 +79,22 @@ class Message extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * @return BelongsTo<ClassSession, $this>
+     */
+    public function classSession(): BelongsTo
+    {
+        return $this->belongsTo(ClassSession::class);
+    }
+
+    /**
+     * The wa.me link that opens WhatsApp on the guardian's number with the text prefilled.
+     * The guardian relation must be loaded.
+     */
+    public function whatsappUrl(): string
+    {
+        return 'https://wa.me/'.ltrim($this->guardian->phone, '+').'?text='.rawurlencode($this->body);
     }
 }
