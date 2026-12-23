@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Actions\Groups\AddExtraSession;
 use App\Actions\Groups\CancelSession;
+use App\Actions\Groups\PostponeSession;
 use App\Http\Requests\Groups\ExtraSessionRequest;
+use App\Http\Requests\Groups\PostponeSessionRequest;
 use App\Models\ClassSession;
 use App\Models\Group;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +30,18 @@ class GroupSessionController extends Controller
         Inertia::flash('toast', [
             'type' => $cancelled ? 'success' : 'error',
             'message' => __($cancelled ? 'groups.session_cancelled' : 'groups.session_not_cancellable'),
+        ]);
+
+        return back();
+    }
+
+    public function postpone(PostponeSessionRequest $request, Group $group, ClassSession $classSession, PostponeSession $postponeSession): RedirectResponse
+    {
+        $makeup = $postponeSession->handle($classSession, $request->validated());
+
+        Inertia::flash('toast', [
+            'type' => $makeup !== null ? 'success' : 'error',
+            'message' => __($makeup !== null ? 'groups.session_postponed' : 'groups.session_not_postponable'),
         ]);
 
         return back();

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -25,13 +26,14 @@ use Illuminate\Support\Carbon;
  * @property string $end_time
  * @property SessionStatus $status
  * @property SessionSource $source
+ * @property int|null $rescheduled_from_id The postponed session this makeup replaces.
  * @property string|null $topic
  * @property string|null $homework
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read bool|null $attendances_exists
  */
-#[Fillable(['group_id', 'date', 'start_time', 'end_time', 'status', 'source', 'topic', 'homework'])]
+#[Fillable(['group_id', 'date', 'start_time', 'end_time', 'status', 'source', 'rescheduled_from_id', 'topic', 'homework'])]
 class ClassSession extends Model
 {
     use BelongsToOrganization;
@@ -81,6 +83,26 @@ class ClassSession extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
+    }
+
+    /**
+     * The postponed session this makeup replaces.
+     *
+     * @return BelongsTo<ClassSession, $this>
+     */
+    public function rescheduledFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'rescheduled_from_id');
+    }
+
+    /**
+     * The makeup that replaces this postponed session.
+     *
+     * @return HasOne<ClassSession, $this>
+     */
+    public function makeup(): HasOne
+    {
+        return $this->hasOne(self::class, 'rescheduled_from_id');
     }
 
     /**

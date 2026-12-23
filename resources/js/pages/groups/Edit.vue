@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupSessionController from '@/actions/App/Http/Controllers/GroupSessionController';
 import GroupForm from '@/components/groups/GroupForm.vue';
@@ -19,6 +20,12 @@ const props = defineProps<{
     feeTypes: Option<string>[];
     upcomingSessions: UpcomingSession[];
 }>();
+
+const postponingId = ref<number | null>(null);
+
+function togglePostpone(session: UpcomingSession): void {
+    postponingId.value = postponingId.value === session.id ? null : session.id;
+}
 
 function cancelSession(session: UpcomingSession): void {
     if (confirm(`هتلغي حصة ${session.weekday_label} ${session.date}. متأكد؟`)) {
@@ -77,33 +84,120 @@ defineOptions({
                 <li
                     v-for="session in upcomingSessions"
                     :key="session.id"
-                    class="flex items-center justify-between px-3 py-2 text-sm"
+                    class="px-3 py-2 text-sm"
                 >
-                    <span class="flex items-center gap-2">
-                        {{ session.weekday_label }}
-                        <Badge
-                            v-if="session.source !== 'scheduled'"
-                            variant="secondary"
-                        >
-                            {{ session.source_label }}
-                        </Badge>
-                    </span>
-                    <span class="flex items-center gap-3">
-                        <span dir="ltr" class="text-muted-foreground">
-                            {{ session.date }} · {{ session.start_time }} -
-                            {{ session.end_time }}
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            {{ session.weekday_label }}
+                            <Badge
+                                v-if="session.source !== 'scheduled'"
+                                variant="secondary"
+                            >
+                                {{ session.source_label }}
+                            </Badge>
                         </span>
+                        <span class="flex items-center gap-3">
+                            <span dir="ltr" class="text-muted-foreground">
+                                {{ session.date }} · {{ session.start_time }} -
+                                {{ session.end_time }}
+                            </span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                data-test="postpone-session-toggle"
+                                @click="togglePostpone(session)"
+                            >
+                                تأجيل
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                class="text-destructive"
+                                data-test="cancel-session-button"
+                                @click="cancelSession(session)"
+                            >
+                                إلغاء
+                            </Button>
+                        </span>
+                    </div>
+
+                    <Form
+                        v-if="postponingId === session.id"
+                        v-bind="
+                            GroupSessionController.postpone.form({
+                                group: group.id,
+                                classSession: session.id,
+                            })
+                        "
+                        :options="{ preserveScroll: true }"
+                        v-slot="{ errors, processing }"
+                        class="mt-3 grid gap-4 sm:grid-cols-3"
+                        @success="postponingId = null"
+                    >
+                        <div class="grid gap-2">
+                            <Label
+                                :for="`postpone-date-${session.id}`"
+                                required
+                            >
+                                تاريخ الحصة التعويضية
+                            </Label>
+                            <Input
+                                :id="`postpone-date-${session.id}`"
+                                name="date"
+                                type="date"
+                                required
+                                dir="ltr"
+                                class="text-start"
+                            />
+                            <InputError :message="errors.date" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <Label
+                                :for="`postpone-start-${session.id}`"
+                                required
+                            >
+                                من
+                            </Label>
+                            <Input
+                                :id="`postpone-start-${session.id}`"
+                                name="start_time"
+                                type="time"
+                                required
+                                dir="ltr"
+                                class="text-start"
+                            />
+                            <InputError :message="errors.start_time" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <Label :for="`postpone-end-${session.id}`" required>
+                                إلى
+                            </Label>
+                            <Input
+                                :id="`postpone-end-${session.id}`"
+                                name="end_time"
+                                type="time"
+                                required
+                                dir="ltr"
+                                class="text-start"
+                            />
+                            <InputError :message="errors.end_time" />
+                        </div>
+
                         <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            class="text-destructive"
-                            data-test="cancel-session-button"
-                            @click="cancelSession(session)"
+                            type="submit"
+                            variant="outline"
+                            class="w-full sm:col-span-3 sm:w-fit"
+                            :disabled="processing"
+                            data-test="postpone-session-button"
                         >
-                            إلغاء
+                            <Spinner v-if="processing" />
+                            تأجيل الحصة
                         </Button>
-                    </span>
+                    </Form>
                 </li>
             </ul>
         </section>

@@ -13,6 +13,9 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])
         ->scopeBindings()
         ->name('groups.sessions.cancel');
+    Route::patch('groups/{group}/sessions/{classSession}/postpone', [GroupSessionController::class, 'postpone'])
+        ->scopeBindings()
+        ->name('groups.sessions.postpone');
 });
 
 require __DIR__.'/settings.php';

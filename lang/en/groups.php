@@ -10,5 +10,8 @@ return [
     'session_exists' => 'This group already has a moved session at this time. Pick a different start time.',
     'session_cancelled' => 'Session cancelled.',
     'session_not_cancellable' => 'This session cannot be cancelled. It is already cancelled or has attendance recorded.',
+    'session_postponed' => 'Session postponed and the makeup session added.',
+    'session_not_postponable' => 'This session cannot be postponed. It is already cancelled or moved, or has attendance recorded.',
+    'session_same_slot' => 'This is the same time as the current session. Pick a different date or start time.',
     'duplicate_slot' => 'Two slots have the same day and start time.',
 ];

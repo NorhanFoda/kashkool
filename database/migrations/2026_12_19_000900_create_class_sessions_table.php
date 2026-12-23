@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('status', 20)->default(SessionStatus::SCHEDULED->value);
             // How the session came to exist: generated from the weekly slots, added by hand, or a makeup.
             $table->string('source', 20)->default(SessionSource::SCHEDULED->value);
+            // A makeup points to the session it replaces (the one that became "moved").
+            $table->foreignId('rescheduled_from_id')->nullable()->constrained('class_sessions')->nullOnDelete();
             $table->string('topic')->nullable();
             $table->text('homework')->nullable();
             $table->timestamps();
