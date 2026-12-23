@@ -65,6 +65,16 @@ class Student extends Model
     }
 
     /**
+     * Groups the student is currently enrolled in.
+     *
+     * @return BelongsToMany<Group, $this>
+     */
+    public function activeGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class, 'enrollments')->wherePivotNull('ended_at');
+    }
+
+    /**
      * @return HasMany<Attendance, $this>
      */
     public function attendances(): HasMany

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
  * Guardian <-> student link. A custom pivot so organization_id is stamped on attach().
+ *
+ * @property bool $is_primary
  */
 class GuardianStudent extends Pivot
 {

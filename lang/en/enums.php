@@ -5,6 +5,10 @@ return [
         'center' => 'Center',
         'school' => 'Tutor / School',
     ],
+    'student_status' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+    ],
     'fee_type' => [
         'monthly' => 'Monthly',
         'per_session' => 'Per session',

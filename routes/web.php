@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupSessionController;
+use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -9,6 +11,11 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::resource('groups', GroupController::class)->except('show');
+    Route::resource('students', StudentController::class)->except(['show', 'destroy']);
+    Route::get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
+    Route::get('guardians/search', [GuardianController::class, 'search'])->name('guardians.search');
+    Route::delete('guardians/{guardian}', [GuardianController::class, 'destroy'])->name('guardians.destroy');
+    Route::patch('students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
     Route::post('groups/{group}/sessions', [GroupSessionController::class, 'store'])->name('groups.sessions.store');
     Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])
         ->scopeBindings()

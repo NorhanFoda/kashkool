@@ -5,6 +5,10 @@ return [
         'center' => 'مركز',
         'school' => 'مدرسة',
     ],
+    'student_status' => [
+        'active' => 'نشط',
+        'inactive' => 'غير نشط',
+    ],
     'fee_type' => [
         'monthly' => 'شهري',
         'per_session' => 'بالحصة',

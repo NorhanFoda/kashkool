@@ -28,6 +28,9 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'phone', 'relation', 'opted_out_at'])]
 class Guardian extends Model
 {
+    /** Egyptian mobile as typed locally, English digits only. */
+    public const LOCAL_PHONE_PATTERN = '/^01[0125]\d{8}$/';
+
     /** @use HasFactory<GuardianFactory> */
     use BelongsToOrganization, HasFactory;
 
@@ -50,6 +53,22 @@ class Guardian extends Model
     protected function reachable(Builder $query): void
     {
         $query->whereNull('opted_out_at');
+    }
+
+    /**
+     * Converts an Egyptian mobile number typed locally (01012345678) to E.164 (+201012345678).
+     */
+    public static function toE164(string $localPhone): string
+    {
+        return '+20'.ltrim($localPhone, '0');
+    }
+
+    /**
+     * The phone as it is typed in Egypt (01012345678).
+     */
+    public function localPhone(): string
+    {
+        return '0'.substr($this->phone, 3);
     }
 
     public function hasOptedOut(): bool
