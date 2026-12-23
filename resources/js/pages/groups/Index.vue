@@ -30,7 +30,11 @@ function remove(group: Group): void {
 
     <div class="flex flex-col gap-6 p-4">
         <div class="flex items-start justify-between gap-4">
-            <Heading class="mb-0" title="المجموعات" description="مجموعاتك ومواعيدها ورسومها" />
+            <Heading
+                class="mb-0"
+                title="المجموعات"
+                description="مجموعاتك ومواعيدها ورسومها"
+            />
 
             <Button as-child>
                 <Link :href="create()">
@@ -40,9 +44,12 @@ function remove(group: Group): void {
             </Button>
         </div>
 
-        <div v-if="groups.length === 0"
-            class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-            لسه مفيش مجموعات. أضف أول مجموعة وحدد مواعيدها وهتتجهز الحصص تلقائياً.
+        <div
+            v-if="groups.length === 0"
+            class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"
+        >
+            لسه مفيش مجموعات. أضف أول مجموعة وحدد مواعيدها وهتتجهز الحصص
+            تلقائياً.
         </div>
 
         <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -50,16 +57,25 @@ function remove(group: Group): void {
                 <CardHeader>
                     <CardTitle>{{ group.name }}</CardTitle>
                     <p class="text-sm text-muted-foreground">
-                        {{ group.subject }}<template v-if="group.level"> · {{ group.level }}</template>
+                        {{ group.subject
+                        }}<template v-if="group.level">
+                            · {{ group.level }}</template
+                        >
                     </p>
                 </CardHeader>
 
                 <CardContent class="grid gap-4">
                     <div class="flex flex-wrap gap-2">
-                        <Badge v-for="slot in group.schedules"
-                            :key="`${slot.weekday}-${slot.start_time}`" variant="secondary">
+                        <Badge
+                            v-for="slot in group.schedules"
+                            :key="`${slot.weekday}-${slot.start_time}`"
+                            variant="secondary"
+                        >
                             {{ slot.weekday_label }}
-                            <span dir="ltr">{{ slot.start_time }} - {{ slot.end_time }}</span>
+                            <span dir="ltr"
+                                >{{ slot.start_time }} -
+                                {{ slot.end_time }}</span
+                            >
                         </Badge>
                     </div>
 
@@ -71,28 +87,46 @@ function remove(group: Group): void {
                         <div class="flex justify-between gap-2">
                             <dt class="text-muted-foreground">الرسوم</dt>
                             <dd>
-                                {{ group.fee_amount }} جنيه · {{ group.fee_type_label }}
-                                <template v-if="group.due_day"> · آخر موعد يوم {{ group.due_day }} من الشهر التالي</template>
+                                {{ group.fee_amount }} جنيه ·
+                                {{ group.fee_type_label }}
+                                <template v-if="group.due_day">
+                                    · آخر موعد يوم {{ group.due_day }} من الشهر
+                                    التالي</template
+                                >
                             </dd>
                         </div>
                         <div class="flex justify-between gap-2">
                             <dt class="text-muted-foreground">الفترة</dt>
-                            <dd dir="ltr">{{ group.starts_on }} → {{ group.ends_on }}</dd>
+                            <dd dir="ltr">
+                                {{ group.starts_on }} → {{ group.ends_on }}
+                            </dd>
                         </div>
                         <div class="flex justify-between gap-2">
                             <dt class="text-muted-foreground">أقرب حصة</dt>
-                            <dd dir="ltr">{{ group.next_session_date ?? '-' }}</dd>
+                            <dd dir="ltr">
+                                {{ group.next_session_date ?? '-' }}
+                            </dd>
                         </div>
                     </dl>
 
                     <div class="flex gap-2">
-                        <Button as-child variant="outline" size="sm" class="flex-1">
+                        <Button
+                            as-child
+                            variant="outline"
+                            size="sm"
+                            class="flex-1"
+                        >
                             <Link :href="edit(group.id)">
                                 <Pencil />
                                 تعديل
                             </Link>
                         </Button>
-                        <Button variant="ghost" size="sm" aria-label="حذف المجموعة" @click="remove(group)">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label="حذف المجموعة"
+                            @click="remove(group)"
+                        >
                             <Trash2 />
                         </Button>
                     </div>

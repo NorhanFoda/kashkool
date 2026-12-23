@@ -22,7 +22,14 @@ const props = defineProps<{
 
 function cancelSession(session: UpcomingSession): void {
     if (confirm(`هتلغي حصة ${session.weekday_label} ${session.date}. متأكد؟`)) {
-        router.patch(GroupSessionController.cancel.url({ group: props.group.id, classSession: session.id }), {}, { preserveScroll: true });
+        router.patch(
+            GroupSessionController.cancel.url({
+                group: props.group.id,
+                classSession: session.id,
+            }),
+            {},
+            { preserveScroll: true },
+        );
     }
 }
 
@@ -38,37 +45,62 @@ defineOptions({
 
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-8 p-4">
         <div>
-            <Heading :title="`تعديل ${group.name}`"
-                description="لو غيّرت المواعيد، الحصص القادمة اللي لسه مفيهاش حضور هتتحدث." />
+            <Heading
+                :title="`تعديل ${group.name}`"
+                description="لو غيّرت المواعيد، الحصص القادمة اللي لسه مفيهاش حضور هتتحدث."
+            />
 
-            <GroupForm :form-props="GroupController.update.form(group.id)"
-                :group="group" :weekdays="weekdays" :fee-types="feeTypes"
-                submit-label="حفظ التعديلات" />
+            <GroupForm
+                :form-props="GroupController.update.form(group.id)"
+                :group="group"
+                :weekdays="weekdays"
+                :fee-types="feeTypes"
+                submit-label="حفظ التعديلات"
+            />
         </div>
 
         <section class="grid gap-3">
-            <Heading variant="small" title="الحصص القادمة"
-                description="أقرب 8 حصص مجهّزة للمجموعة دي." />
+            <Heading
+                variant="small"
+                title="الحصص القادمة"
+                description="أقرب 8 حصص مجهّزة للمجموعة دي."
+            />
 
-            <p v-if="upcomingSessions.length === 0" class="text-sm text-muted-foreground">
+            <p
+                v-if="upcomingSessions.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 مفيش حصص قادمة.
             </p>
 
             <ul v-else class="divide-y rounded-md border">
-                <li v-for="session in upcomingSessions" :key="session.id"
-                    class="flex items-center justify-between px-3 py-2 text-sm">
+                <li
+                    v-for="session in upcomingSessions"
+                    :key="session.id"
+                    class="flex items-center justify-between px-3 py-2 text-sm"
+                >
                     <span class="flex items-center gap-2">
                         {{ session.weekday_label }}
-                        <Badge v-if="session.source !== 'scheduled'" variant="secondary">
+                        <Badge
+                            v-if="session.source !== 'scheduled'"
+                            variant="secondary"
+                        >
                             {{ session.source_label }}
                         </Badge>
                     </span>
                     <span class="flex items-center gap-3">
                         <span dir="ltr" class="text-muted-foreground">
-                            {{ session.date }} · {{ session.start_time }} - {{ session.end_time }}
+                            {{ session.date }} · {{ session.start_time }} -
+                            {{ session.end_time }}
                         </span>
-                        <Button type="button" variant="ghost" size="sm" class="text-destructive"
-                            data-test="cancel-session-button" @click="cancelSession(session)">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            class="text-destructive"
+                            data-test="cancel-session-button"
+                            @click="cancelSession(session)"
+                        >
                             إلغاء
                         </Button>
                     </span>
@@ -77,31 +109,64 @@ defineOptions({
         </section>
 
         <section class="grid gap-3">
-            <Heading variant="small" title="إضافة حصة لمرة واحدة"
-                description="حصة خارج الجدول الأسبوعي، زي حصة إضافية يوم الجمعة. مش بتتأثر لما الجدول يتعدل." />
+            <Heading
+                variant="small"
+                title="إضافة حصة لمرة واحدة"
+                description="حصة خارج الجدول الأسبوعي، زي حصة إضافية يوم الجمعة. مش بتتأثر لما الجدول يتعدل."
+            />
 
-            <Form v-bind="GroupSessionController.store.form(group.id)" reset-on-success
-                v-slot="{ errors, processing }" class="grid gap-4 sm:grid-cols-3">
+            <Form
+                v-bind="GroupSessionController.store.form(group.id)"
+                reset-on-success
+                v-slot="{ errors, processing }"
+                class="grid gap-4 sm:grid-cols-3"
+            >
                 <div class="grid gap-2">
                     <Label for="extra-date" required>التاريخ</Label>
-                    <Input id="extra-date" name="date" type="date" required dir="ltr" class="text-start" />
+                    <Input
+                        id="extra-date"
+                        name="date"
+                        type="date"
+                        required
+                        dir="ltr"
+                        class="text-start"
+                    />
                     <InputError :message="errors.date" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="extra-start" required>من</Label>
-                    <Input id="extra-start" name="start_time" type="time" required dir="ltr" class="text-start" />
+                    <Input
+                        id="extra-start"
+                        name="start_time"
+                        type="time"
+                        required
+                        dir="ltr"
+                        class="text-start"
+                    />
                     <InputError :message="errors.start_time" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="extra-end" required>إلى</Label>
-                    <Input id="extra-end" name="end_time" type="time" required dir="ltr" class="text-start" />
+                    <Input
+                        id="extra-end"
+                        name="end_time"
+                        type="time"
+                        required
+                        dir="ltr"
+                        class="text-start"
+                    />
                     <InputError :message="errors.end_time" />
                 </div>
 
-                <Button type="submit" variant="outline" class="w-full sm:col-span-3 sm:w-fit"
-                    :disabled="processing" data-test="add-session-button">
+                <Button
+                    type="submit"
+                    variant="outline"
+                    class="w-full sm:col-span-3 sm:w-fit"
+                    :disabled="processing"
+                    data-test="add-session-button"
+                >
                     <Spinner v-if="processing" />
                     إضافة الحصة
                 </Button>

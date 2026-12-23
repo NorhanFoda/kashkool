@@ -25,10 +25,16 @@ defineOptions({
     <Head title="مجموعة جديدة" />
 
     <div class="mx-auto w-full max-w-2xl p-4">
-        <Heading title="مجموعة جديدة"
-            description="حدد المادة والمواعيد الأسبوعية، والحصص هتتجهز تلقائياً." />
+        <Heading
+            title="مجموعة جديدة"
+            description="حدد المادة والمواعيد الأسبوعية، والحصص هتتجهز تلقائياً."
+        />
 
-        <GroupForm :form-props="GroupController.store.form()"
-            :weekdays="weekdays" :fee-types="feeTypes" submit-label="إنشاء المجموعة" />
+        <GroupForm
+            :form-props="GroupController.store.form()"
+            :weekdays="weekdays"
+            :fee-types="feeTypes"
+            submit-label="إنشاء المجموعة"
+        />
     </div>
 </template>
