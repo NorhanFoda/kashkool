@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Groups\AddExtraSession;
 use App\Actions\Groups\CancelSession;
-use App\Http\Requests\ExtraSessionRequest;
+use App\Http\Requests\Groups\ExtraSessionRequest;
 use App\Models\ClassSession;
 use App\Models\Group;
 use Illuminate\Http\RedirectResponse;

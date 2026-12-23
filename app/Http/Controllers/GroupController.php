@@ -2,35 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Groups\DeleteGroup;
 use App\Actions\Groups\SaveGroup;
 use App\Enums\FeeType;
-use App\Enums\SessionStatus;
 use App\Enums\Weekday;
-use App\Http\Requests\GroupRequest;
-use App\Http\Resources\GroupResource;
-use App\Models\ClassSession;
+use App\Http\Requests\Groups\GroupRequest;
+use App\Http\Resources\Groups\ClassSessionResource;
+use App\Http\Resources\Groups\GroupResource;
 use App\Models\Group;
+use App\Queries\Groups\ListGroupsQuery;
+use App\Queries\Groups\UpcomingSessionsQuery;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class GroupController extends Controller
 {
-    public function index(): Response
+    public function index(ListGroupsQuery $listGroups): Response
     {
-        $groups = Group::query()
-            ->with('schedules')
-            ->withCount('enrollments')
-            ->withMin(['classSessions as next_session_date' => fn ($query) => $query
-                ->where('status', SessionStatus::SCHEDULED)
-                ->where('date', '>=', Carbon::today()->toDateString()),
-            ], 'date')
-            ->orderBy('name')
-            ->get();
-
         return Inertia::render('groups/Index', [
-            'groups' => GroupResource::collection($groups)->resolve(),
+            'groups' => GroupResource::collection($listGroups())->resolve(),
         ]);
     }
 
@@ -48,31 +39,14 @@ class GroupController extends Controller
         return to_route('groups.index');
     }
 
-    public function edit(Group $group): Response
+    public function edit(Group $group, UpcomingSessionsQuery $upcomingSessions): Response
     {
         $group->load('schedules');
-
-        $upcoming = $group->classSessions()
-            ->where('status', SessionStatus::SCHEDULED)
-            ->where('date', '>=', Carbon::today()->toDateString())
-            ->orderBy('date')
-            ->orderBy('start_time')
-            ->limit(8)
-            ->get()
-            ->map(fn (ClassSession $session): array => [
-                'id' => $session->id,
-                'date' => $session->date->toDateString(),
-                'weekday_label' => Weekday::from($session->date->dayOfWeek)->label(),
-                'start_time' => substr($session->start_time, 0, 5),
-                'end_time' => substr($session->end_time, 0, 5),
-                'source' => $session->source->value,
-                'source_label' => $session->source->label(),
-            ]);
 
         return Inertia::render('groups/Edit', [
             ...$this->formOptions(),
             'group' => (new GroupResource($group))->resolve(),
-            'upcomingSessions' => $upcoming,
+            'upcomingSessions' => ClassSessionResource::collection($upcomingSessions($group))->resolve(),
         ]);
     }
 
@@ -85,15 +59,13 @@ class GroupController extends Controller
         return to_route('groups.index');
     }
 
-    public function destroy(Group $group): RedirectResponse
+    public function destroy(Group $group, DeleteGroup $deleteGroup): RedirectResponse
     {
-        if ($group->enrollments()->exists()) {
+        if (! $deleteGroup->handle($group)) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('groups.has_students')]);
 
             return back();
         }
-
-        $group->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('groups.deleted')]);
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Groups;
 
 use App\Enums\Weekday;
 use App\Models\Group;

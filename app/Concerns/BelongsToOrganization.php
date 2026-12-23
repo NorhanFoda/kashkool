@@ -3,7 +3,7 @@
 namespace App\Concerns;
 
 use App\Models\Organization;
-use App\Models\Scopes\OrganizationScope;
+use App\Models\Scopes\Global\OrganizationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

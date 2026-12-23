@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Groups;
 
 use App\Enums\FeeType;
 use App\Enums\Weekday;
