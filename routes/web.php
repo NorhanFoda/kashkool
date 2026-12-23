@@ -1,21 +1,35 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupSessionController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\SessionController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentEnrollmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
-    Route::resource('groups', GroupController::class)->except('show');
+    Route::resource('groups', GroupController::class);
     Route::resource('students', StudentController::class)->except(['show', 'destroy']);
+    Route::post('students/{student}/enrollments', [StudentEnrollmentController::class, 'store'])->name('students.enrollments.store');
+    Route::patch('students/{student}/enrollments/{enrollment}', [StudentEnrollmentController::class, 'update'])
+        ->scopeBindings()
+        ->name('students.enrollments.update');
+    Route::delete('students/{student}/enrollments/{enrollment}', [StudentEnrollmentController::class, 'destroy'])
+        ->scopeBindings()
+        ->name('students.enrollments.destroy');
     Route::get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
     Route::get('guardians/search', [GuardianController::class, 'search'])->name('guardians.search');
     Route::delete('guardians/{guardian}', [GuardianController::class, 'destroy'])->name('guardians.destroy');
     Route::patch('students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
+    Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
+    Route::get('sessions/{classSession}', [SessionController::class, 'show'])->name('sessions.show');
+    Route::put('sessions/{classSession}/attendance/{student}', [AttendanceController::class, 'update'])->name('sessions.attendance.update');
+    Route::post('sessions/{classSession}/attendance/present', [AttendanceController::class, 'markAllPresent'])->name('sessions.attendance.present');
     Route::post('groups/{group}/sessions', [GroupSessionController::class, 'store'])->name('groups.sessions.store');
     Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])
         ->scopeBindings()

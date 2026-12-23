@@ -8,6 +8,16 @@ export type StudentGuardian = {
     is_primary: boolean;
 };
 
+export type StudentEnrollment = {
+    id: number;
+    group_id: number;
+    group_name: string;
+    group_fee: number;
+    fee_type_label: string;
+    started_at: string;
+    custom_fee: number | null;
+};
+
 export type Student = {
     id: number;
     name: string;
@@ -16,6 +26,7 @@ export type Student = {
     status_label: string;
     guardians: StudentGuardian[];
     groups: { id: number; name: string }[];
+    enrollments?: StudentEnrollment[];
 };
 
 export type GroupOption = {

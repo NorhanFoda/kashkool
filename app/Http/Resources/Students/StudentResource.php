@@ -40,6 +40,7 @@ class StudentResource extends JsonResource
                 ->sortByDesc('is_primary')
                 ->values()
                 ->all()),
+            'enrollments' => $this->whenLoaded('activeEnrollments', fn (): array => EnrollmentResource::collection($this->activeEnrollments)->resolve()),
             'groups' => $this->whenLoaded('activeGroups', fn (): array => $this->activeGroups
                 ->map(fn (Group $group): array => ['id' => $group->id, 'name' => $group->name])
                 ->values()

@@ -494,19 +494,6 @@ function removeGuardian(position: number): void {
             </div>
         </fieldset>
 
-        <div v-else-if="student?.groups.length" class="grid gap-2">
-            <p class="text-sm font-medium">المجموعات الحالية</p>
-            <div class="flex flex-wrap gap-2">
-                <Badge
-                    v-for="group in student.groups"
-                    :key="group.id"
-                    variant="secondary"
-                >
-                    {{ group.name }}
-                </Badge>
-            </div>
-        </div>
-
         <div class="grid gap-2">
             <Label for="notes">ملاحظات</Label>
             <textarea

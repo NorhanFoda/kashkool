@@ -9,6 +9,17 @@ return [
         'active' => 'نشط',
         'inactive' => 'غير نشط',
     ],
+    'attendance_status' => [
+        'present' => 'حاضر',
+        'absent' => 'غايب',
+        'late' => 'متأخر',
+    ],
+    'session_status' => [
+        'scheduled' => 'مجدولة',
+        'held' => 'تمت',
+        'cancelled' => 'ملغاة',
+        'moved' => 'مؤجلة',
+    ],
     'fee_type' => [
         'monthly' => 'شهري',
         'per_session' => 'بالحصة',

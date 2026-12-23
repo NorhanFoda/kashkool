@@ -47,12 +47,13 @@ class StudentController extends Controller
         return to_route('students.index');
     }
 
-    public function edit(Student $student): Response
+    public function edit(Student $student, GroupOptionsQuery $groupOptions): Response
     {
-        $student->load(['guardians', 'activeGroups']);
+        $student->load(['guardians', 'activeEnrollments.group']);
 
         return Inertia::render('students/Edit', [
             'student' => (new StudentResource($student))->resolve(),
+            'groups' => GroupOptionResource::collection($groupOptions())->resolve(),
         ]);
     }
 

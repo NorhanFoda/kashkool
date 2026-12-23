@@ -21,7 +21,7 @@ test('the seeder creates a demo center with an owner, an assistant and groups wi
 
     Auth::setUser($owner);
 
-    expect(Group::count())->toBe(2)
+    expect(Group::count())->toBe(3)
         ->and(ClassSession::count())->toBeGreaterThan(0)
         ->and(Group::query()->get()->every(fn (Group $group): bool => $group->organization_id === $owner->organization_id))->toBeTrue();
 });

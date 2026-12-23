@@ -3,10 +3,8 @@
 namespace App\Actions\Students;
 
 use App\Enums\StudentStatus;
-use App\Models\Enrollment;
 use App\Models\Guardian;
 use App\Models\Student;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 class SaveStudent
 {
+    public function __construct(private readonly EnrollStudent $enrollStudent) {}
+
     /**
      * @param  array<string, mixed>  $data  The validated StudentRequest data.
      */
@@ -34,14 +34,9 @@ class SaveStudent
             $student->fill(['name' => (string) $data['name'], 'notes' => $data['notes'] ?? null])->save();
             $student->guardians()->sync($this->guardianLinks($data));
 
-            // Enrollment is chosen only when the student is added; changing it later is a separate screen.
+            // A group chosen in the add form enrolls the student; later changes go through the enrollment screen.
             if ($isNew && ! empty($data['group_id'])) {
-                Enrollment::create([
-                    'student_id' => $student->id,
-                    'group_id' => (int) $data['group_id'],
-                    'started_at' => Date::today()->toDateString(),
-                    'custom_fee' => $this->customFee($data['custom_fee'] ?? null),
-                ]);
+                $this->enrollStudent->handle($student, (int) $data['group_id'], $data['custom_fee'] ?? null);
             }
 
             return $student;
@@ -73,17 +68,5 @@ class SaveStudent
         }
 
         return $links;
-    }
-
-    /**
-     * The fee is entered in pounds and stored in piasters; empty means the group fee, 0 an exemption.
-     */
-    private function customFee(int|float|string|null $fee): ?int
-    {
-        if ($fee === null || $fee === '') {
-            return null;
-        }
-
-        return (int) round((float) $fee * 100);
     }
 }

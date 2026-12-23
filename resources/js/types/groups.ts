@@ -41,3 +41,29 @@ export type UpcomingSession = {
     source: 'scheduled' | 'extra' | 'makeup';
     source_label: string;
 };
+
+export type GroupStudent = {
+    id: number;
+    name: string;
+    status: 'active' | 'inactive';
+    status_label: string;
+    started_at: string;
+    custom_fee: number | null;
+};
+
+export type GroupSession = {
+    id: number;
+    date: string;
+    weekday_label: string;
+    start_time: string;
+    end_time: string;
+    status: 'scheduled' | 'held' | 'cancelled' | 'moved';
+    status_label: string;
+    source: 'scheduled' | 'extra' | 'makeup';
+    source_label: string;
+    makeup_date?: string | null;
+    present_count: number;
+    absent_count: number;
+    late_count: number;
+    can_mark: boolean;
+};

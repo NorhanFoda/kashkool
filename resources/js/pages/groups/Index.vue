@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { create, destroy, edit, index } from '@/routes/groups';
+import { create, destroy, edit, index, show } from '@/routes/groups';
 import type { Group } from '@/types';
 
 defineProps<{
@@ -55,7 +55,11 @@ function remove(group: Group): void {
         <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <Card v-for="group in groups" :key="group.id">
                 <CardHeader>
-                    <CardTitle>{{ group.name }}</CardTitle>
+                    <CardTitle>
+                        <Link :href="show(group.id)" class="hover:underline">{{
+                            group.name
+                        }}</Link>
+                    </CardTitle>
                     <p class="text-sm text-muted-foreground">
                         {{ group.subject
                         }}<template v-if="group.level">
@@ -110,6 +114,17 @@ function remove(group: Group): void {
                     </dl>
 
                     <div class="flex gap-2">
+                        <Button
+                            as-child
+                            variant="outline"
+                            size="sm"
+                            class="flex-1"
+                        >
+                            <Link :href="show(group.id)">
+                                <Eye />
+                                عرض
+                            </Link>
+                        </Button>
                         <Button
                             as-child
                             variant="outline"

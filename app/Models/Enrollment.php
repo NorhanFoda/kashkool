@@ -40,6 +40,18 @@ class Enrollment extends Model
     }
 
     /**
+     * The special price is entered in pounds and stored in piasters; empty means the group fee, 0 an exemption.
+     */
+    public static function feeToPiasters(int|float|string|null $pounds): ?int
+    {
+        if ($pounds === null || $pounds === '') {
+            return null;
+        }
+
+        return (int) round((float) $pounds * 100);
+    }
+
+    /**
      * @return BelongsTo<Student, $this>
      */
     public function student(): BelongsTo

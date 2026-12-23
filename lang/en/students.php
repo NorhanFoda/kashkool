@@ -10,7 +10,13 @@ return [
     'duplicate_phone' => 'The same phone is used for more than one guardian.',
     'group_invalid' => 'The selected group does not exist.',
     'name_conflict' => 'The number :phone is already registered under the name “:name”.',
+    'enrolled' => 'Student added to the group.',
+    'already_enrolled' => 'The student is already in this group.',
+    'fee_updated' => 'Special price updated.',
+    'enrollment_ended' => 'The student left the group. History is kept.',
+    'enrollment_ended_already' => 'This enrollment has already ended.',
     'attributes' => [
+        'group' => 'group',
         'name' => 'student name',
         'guardians' => 'guardians',
         'guardian_name' => 'guardian name',

@@ -78,6 +78,16 @@ class ClassSession extends Model
     }
 
     /**
+     * Attendance can be taken for a planned or held session, from its day on. Cancelled and moved sessions
+     * never happened, and a future session has no attendance yet.
+     */
+    public function acceptsAttendance(): bool
+    {
+        return in_array($this->status, [SessionStatus::SCHEDULED, SessionStatus::HELD], true)
+            && $this->date->lte(Carbon::today());
+    }
+
+    /**
      * @return BelongsTo<Group, $this>
      */
     public function group(): BelongsTo

@@ -9,6 +9,17 @@ return [
         'active' => 'Active',
         'inactive' => 'Inactive',
     ],
+    'attendance_status' => [
+        'present' => 'Present',
+        'absent' => 'Absent',
+        'late' => 'Late',
+    ],
+    'session_status' => [
+        'scheduled' => 'Scheduled',
+        'held' => 'Held',
+        'cancelled' => 'Cancelled',
+        'moved' => 'Moved',
+    ],
     'fee_type' => [
         'monthly' => 'Monthly',
         'per_session' => 'Per session',

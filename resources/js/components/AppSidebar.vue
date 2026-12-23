@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { GraduationCap, LayoutGrid, Users, UsersRound } from '@lucide/vue';
+import {
+    CalendarDays,
+    GraduationCap,
+    LayoutGrid,
+    Users,
+    UsersRound,
+} from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -16,6 +22,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
+import { index as sessionsIndex } from '@/routes/sessions';
 import { index as studentsIndex } from '@/routes/students';
 import type { NavItem } from '@/types';
 
@@ -29,6 +36,11 @@ const mainNavItems: NavItem[] = [
         title: 'المجموعات',
         href: groupsIndex(),
         icon: Users,
+    },
+    {
+        title: 'الحصص',
+        href: sessionsIndex(),
+        icon: CalendarDays,
     },
     {
         title: 'الطلاب',

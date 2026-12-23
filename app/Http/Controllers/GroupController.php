@@ -7,9 +7,15 @@ use App\Actions\Groups\SaveGroup;
 use App\Enums\FeeType;
 use App\Enums\Weekday;
 use App\Http\Requests\Groups\GroupRequest;
+use App\Http\Requests\Groups\ShowGroupRequest;
 use App\Http\Resources\Groups\ClassSessionResource;
 use App\Http\Resources\Groups\GroupResource;
+use App\Http\Resources\Groups\GroupSessionResource;
+use App\Http\Resources\Groups\GroupStudentResource;
 use App\Models\Group;
+use App\Queries\Groups\GroupSessionCountsQuery;
+use App\Queries\Groups\GroupSessionsQuery;
+use App\Queries\Groups\GroupStudentsQuery;
 use App\Queries\Groups\ListGroupsQuery;
 use App\Queries\Groups\UpcomingSessionsQuery;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +43,25 @@ class GroupController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('groups.created')]);
 
         return to_route('groups.index');
+    }
+
+    public function show(
+        ShowGroupRequest $request,
+        Group $group,
+        GroupSessionsQuery $sessions,
+        GroupSessionCountsQuery $sessionCounts,
+        GroupStudentsQuery $students,
+    ): Response {
+        $group->load('schedules');
+        $status = $request->status();
+
+        return Inertia::render('groups/Show', [
+            'group' => (new GroupResource($group))->resolve(),
+            'students' => GroupStudentResource::collection($students($group))->resolve(),
+            'sessions' => GroupSessionResource::collection($sessions($group, $status))->response()->getData(true),
+            'sessionCounts' => $sessionCounts($group),
+            'filters' => ['status' => $status->value ?? 'all'],
+        ]);
     }
 
     public function edit(Group $group, UpcomingSessionsQuery $upcomingSessions): Response
