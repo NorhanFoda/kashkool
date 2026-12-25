@@ -5,11 +5,13 @@ use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use App\Enums\StudentStatus;
 use App\Models\Attendance;
+use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\Message;
+use App\Models\Payment;
 use App\Models\Student;
 use Database\Seeders\DemoCenterSeeder;
 
@@ -115,4 +117,14 @@ test('seeding twice changes nothing', function () {
 test('the demo center already has messages ready for its absent and late students', function () {
     expect(Message::count())->toBeGreaterThan(0)
         ->and(Message::where('status', MessageStatus::PREPARED)->count())->toBeGreaterThan(0);
+});
+
+test('the demo center has fees to collect: unpaid, partly paid and paid, each payment with its own receipt', function () {
+    $payments = Payment::query()->withoutGlobalScopes()->get();
+
+    expect(Charge::query()->withoutGlobalScopes()->count())->toBeGreaterThan(0)
+        ->and(Charge::query()->withoutGlobalScopes()->unsettled()->count())->toBeGreaterThan(0)
+        ->and(Charge::query()->withoutGlobalScopes()->settled()->count())->toBeGreaterThan(0)
+        ->and($payments->count())->toBeGreaterThan(0)
+        ->and($payments->pluck('receipt_no')->unique()->count())->toBe($payments->count());
 });

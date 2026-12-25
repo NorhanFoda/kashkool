@@ -45,6 +45,15 @@ return [
         'extra' => 'Extra',
         'makeup' => 'Makeup',
     ],
+    'charge_kind' => [
+        'monthly' => 'Monthly',
+        'session' => 'Session',
+    ],
+    'payment_method' => [
+        'cash' => 'Cash',
+        'bank_transfer' => 'Bank transfer',
+        'e_wallet' => 'E-wallet',
+    ],
     'weekday' => [
         0 => 'Sunday',
         1 => 'Monday',

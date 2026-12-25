@@ -7,6 +7,7 @@ import {
     MessageSquare,
     Users,
     UsersRound,
+    Wallet,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -21,6 +22,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as chargesIndex } from '@/routes/charges';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
 import { edit as editNotifications } from '@/routes/notifications';
@@ -53,6 +55,11 @@ const mainNavItems: NavItem[] = [
         title: 'أولياء الأمور',
         href: guardiansIndex(),
         icon: UsersRound,
+    },
+    {
+        title: 'المدفوعات',
+        href: chargesIndex(),
+        icon: Wallet,
     },
     {
         title: 'قوالب الرسائل',

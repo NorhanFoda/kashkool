@@ -103,7 +103,8 @@ function filterUrl(change: { status?: string; type?: string }) {
 
         <MessageList :messages="messages.data" show-session>
             <template #empty>
-مفيش رسائل. بتظهر هنا لوحدها أول ما تسجلي غياب أو تأخير في الحضور.
+                مفيش رسائل. بتظهر هنا لوحدها أول ما تسجلي غياب أو تأخير في
+                الحضور.
             </template>
         </MessageList>
 

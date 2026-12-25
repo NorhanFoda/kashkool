@@ -2,6 +2,7 @@
 
 namespace App\Actions\Attendance;
 
+use App\Actions\Payments\GenerateSessionCharges;
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\ClassSession;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\DB;
  */
 class MarkAllPresent
 {
-    public function __construct(private readonly MarkSessionHeld $markSessionHeld) {}
+    public function __construct(
+        private readonly MarkSessionHeld $markSessionHeld,
+        private readonly GenerateSessionCharges $generateCharges,
+    ) {}
 
     /**
      * Returns how many students were marked, or null when the session does not accept attendance.
@@ -44,6 +48,7 @@ class MarkAllPresent
 
             if ($unmarked->isNotEmpty()) {
                 $this->markSessionHeld->handle($current);
+                $this->generateCharges->handle($current);
             }
 
             return $unmarked->count();

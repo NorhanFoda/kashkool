@@ -45,6 +45,15 @@ return [
         'extra' => 'إضافية',
         'makeup' => 'تعويضية',
     ],
+    'charge_kind' => [
+        'monthly' => 'شهري',
+        'session' => 'حصة',
+    ],
+    'payment_method' => [
+        'cash' => 'نقدي',
+        'bank_transfer' => 'تحويل بنكي',
+        'e_wallet' => 'محفظة إلكترونية',
+    ],
     'weekday' => [
         0 => 'الأحد',
         1 => 'الاثنين',

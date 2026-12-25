@@ -4,11 +4,17 @@ namespace Database\Seeders;
 
 use App\Actions\Groups\SaveGroup;
 use App\Actions\Messages\PrepareRecentAttendanceMessages;
+use App\Actions\Payments\GenerateMonthlyCharges;
+use App\Actions\Payments\GenerateSessionCharges;
+use App\Actions\Payments\RecordPayment;
 use App\Enums\AttendanceStatus;
+use App\Enums\FeeType;
+use App\Enums\PaymentMethod;
 use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use App\Enums\StudentStatus;
 use App\Models\Attendance;
+use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
 use App\Models\Group;
@@ -69,6 +75,8 @@ class DemoCenterSeeder extends Seeder
         $this->createHistory($groups['math'], $owner, withMakeup: true);
         $this->createHistory($groups['science'], $owner);
         $this->createHistory($groups['arabic'], $owner, leaveLatestUnmarked: true);
+
+        $this->createCharges($owner);
 
         // Absent and late students of the last 30 days already have their messages ready.
         app(PrepareRecentAttendanceMessages::class)->handle();
@@ -321,6 +329,40 @@ class DemoCenterSeeder extends Seeder
 
         if ($rows !== []) {
             Attendance::query()->insert($rows);
+        }
+    }
+
+    /**
+     * Fees of the last three months and of every attended session, with a few payments: one in full, one
+     * partial, one with a discount. The rest stay unpaid so the screen has something to collect.
+     */
+    private function createCharges(User $owner): void
+    {
+        $monthly = app(GenerateMonthlyCharges::class);
+
+        foreach ([2, 1, 0] as $monthsBack) {
+            $monthly->handle(Carbon::today()->subMonthsNoOverflow($monthsBack)->endOfMonth(), $owner->organization_id);
+        }
+
+        $sessionCharges = app(GenerateSessionCharges::class);
+
+        ClassSession::query()
+            ->whereHas('group', fn ($group) => $group->where('fee_type', FeeType::PER_SESSION))
+            ->whereHas('attendances')
+            ->each(fn (ClassSession $session) => $sessionCharges->handle($session));
+
+        $recordPayment = app(RecordPayment::class);
+        $charges = Charge::query()->orderBy('id')->get();
+
+        foreach ($charges->values() as $position => $charge) {
+            $paidAt = $charge->due_date->copy()->subDays(2)->min(now());
+
+            match ($position % 7) {
+                0 => $recordPayment->handle($charge, $charge->amount, 0, PaymentMethod::CASH, $paidAt, $owner),
+                1 => $recordPayment->handle($charge, intdiv($charge->amount, 2), 0, PaymentMethod::E_WALLET, $paidAt, $owner),
+                2 => $recordPayment->handle($charge, $charge->amount - 2000, 2000, PaymentMethod::BANK_TRANSFER, $paidAt, $owner),
+                default => null,
+            };
         }
     }
 }
