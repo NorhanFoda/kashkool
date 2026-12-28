@@ -15,6 +15,10 @@ return new class extends Migration
             $table->string('title');
             $table->date('date');
             $table->unsignedSmallInteger('max_score');
+            // The attached PDF exam: stored under a random name on the private disk; the name is only for display.
+            $table->string('paper_path')->nullable();
+            $table->string('paper_name')->nullable();
+            $table->unsignedInteger('paper_size')->nullable();
             $table->timestamps();
 
             $table->index(['organization_id', 'group_id', 'date']);

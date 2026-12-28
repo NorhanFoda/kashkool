@@ -10,6 +10,7 @@ use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\ExamQuestion;
 use App\Models\Grade;
 use App\Models\Group;
 use App\Models\Guardian;
@@ -141,4 +142,14 @@ test('every demo group has an exam with grades, some students without one, and g
     }
 
     expect(Message::where('type', MessageType::GRADE)->count())->toBeGreaterThan(0);
+});
+
+test('every demo exam has a short paper whose points add up to its maximum score', function () {
+    foreach (Exam::query()->withoutGlobalScopes()->get() as $exam) {
+        $questions = ExamQuestion::query()->withoutGlobalScopes()->where('exam_id', $exam->id)->orderBy('position')->get();
+
+        expect($questions)->toHaveCount(3)
+            ->and($questions->pluck('position')->all())->toBe([1, 2, 3])
+            ->and((float) $questions->sum('points'))->toBe((float) $exam->max_score);
+    }
 });

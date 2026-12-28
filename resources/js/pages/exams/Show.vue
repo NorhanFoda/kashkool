@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { destroy, edit, index } from '@/routes/exams';
 import { update } from '@/routes/exams/grades';
+import { index as questionsIndex } from '@/routes/exams/questions';
 import type { Exam, ExamStudent } from '@/types';
 
 const props = defineProps<{
@@ -84,7 +85,15 @@ function gradeError(studentId: number): string | undefined {
                 :title="exam.title"
                 :description="`${exam.group_name} · ${exam.date} · الدرجة النهائية ${exam.max_score}`"
             />
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                <Button as-child variant="outline" size="sm">
+                    <Link
+                        :href="questionsIndex.url({ exam: exam.id })"
+                        data-test="exam-paper-link"
+                    >
+                        ورقة الامتحان
+                    </Link>
+                </Button>
                 <Button as-child variant="outline" size="sm">
                     <Link :href="edit(exam.id)" data-test="edit-exam">
                         تعديل

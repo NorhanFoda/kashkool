@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Exams\SaveExam;
+use App\Actions\Exams\SaveExamQuestion;
 use App\Actions\Exams\SaveGrades;
 use App\Actions\Groups\SaveGroup;
 use App\Actions\Messages\PrepareRecentAttendanceMessages;
@@ -20,6 +21,7 @@ use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\ExamQuestion;
 use App\Models\Group;
 use App\Models\GroupSchedule;
 use App\Models\Guardian;
@@ -380,6 +382,7 @@ class DemoCenterSeeder extends Seeder
     {
         $saveExam = app(SaveExam::class);
         $saveGrades = app(SaveGrades::class);
+        $saveQuestion = app(SaveExamQuestion::class);
 
         foreach ($groups as $group) {
             $exam = $saveExam->handle(new Exam, [
@@ -388,6 +391,17 @@ class DemoCenterSeeder extends Seeder
                 'date' => Carbon::today()->subDays(10)->toDateString(),
                 'max_score' => 20,
             ]);
+
+            // A short paper (5 + 5 + 10 points) so the print page has something to show.
+            $questions = [
+                ['<p><strong>اختار الإجابة الصحيحة:</strong> ناتج ٧ × ٨ يساوي؟</p>', '<ol><li>٤٨</li><li>٥٦</li><li>٦٣</li></ol>', '5'],
+                ['<p>اكتب تعريف <u>'.$group->subject.'</u> بجملة واحدة.</p>', null, '5'],
+                ['<p>اشرح بالتفصيل مع مثال:</p>', '<ul><li>الفكرة الأساسية</li><li>مثال من عندك</li></ul>', '10'],
+            ];
+
+            foreach ($questions as [$question, $answer, $points]) {
+                $saveQuestion->handle($exam, new ExamQuestion, ['question' => $question, 'answer' => $answer, 'points' => $points]);
+            }
 
             $scores = [];
 

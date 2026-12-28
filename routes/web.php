@@ -5,6 +5,8 @@ use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeReminderController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamGradeController;
+use App\Http\Controllers\ExamPaperController;
+use App\Http\Controllers\ExamQuestionController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupSessionController;
 use App\Http\Controllers\GuardianController;
@@ -41,7 +43,26 @@ Route::middleware(['auth'])->group(function () {
 
     // Exams and the grades entered for them.
     Route::resource('exams', ExamController::class);
-    Route::put('exams/{exam}/grades', [ExamGradeController::class, 'update'])->name('exams.grades.update');
+    Route::prefix('exams/{exam}')->name('exams.')->group(function () {
+        Route::put('grades', [ExamGradeController::class, 'update'])->name('grades.update');
+
+        // The typed questions of the exam.
+        Route::prefix('questions')->name('questions.')->controller(ExamQuestionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('{question}', 'update')->scopeBindings()->name('update');
+            Route::patch('{question}/move', 'move')->scopeBindings()->name('move');
+            Route::delete('{question}', 'destroy')->scopeBindings()->name('destroy');
+        });
+
+        // The paper: the printable page and the attached PDF.
+        Route::prefix('paper')->name('paper.')->controller(ExamPaperController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('print', 'print')->name('print');
+            Route::post('/', 'store')->name('store');
+            Route::delete('/', 'destroy')->name('destroy');
+        });
+    });
 
     // Guardians.
     Route::prefix('guardians')->name('guardians.')->controller(GuardianController::class)->group(function () {

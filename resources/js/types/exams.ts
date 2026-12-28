@@ -6,6 +6,10 @@ export type Exam = {
     group_id: number;
     group_name?: string;
     graded_count?: number;
+    center_name?: string;
+    has_paper: boolean;
+    paper_name: string | null;
+    paper_size: number | null;
 };
 
 export type ExamStudent = {
@@ -13,4 +17,13 @@ export type ExamStudent = {
     name: string;
     score: number | null;
     was_absent: boolean;
+};
+
+export type ExamQuestion = {
+    id: number;
+    position: number;
+    // Rich text cleaned on the server (SanitizeRichText) before it was stored.
+    question: string;
+    answer: string | null;
+    points: number;
 };

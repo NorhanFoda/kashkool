@@ -18,6 +18,9 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property Carbon $date
  * @property int $max_score
+ * @property string|null $paper_path Where the attached PDF lives on the private disk.
+ * @property string|null $paper_name The original file name, for display only.
+ * @property int|null $paper_size Bytes.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -26,6 +29,9 @@ class Exam extends Model
 {
     /** @use HasFactory<ExamFactory> */
     use BelongsToOrganization, HasFactory;
+
+    /** The private disk that holds the attached PDF exams. */
+    public const string PAPER_DISK = 'local';
 
     /**
      * @return array<string, string>
@@ -52,5 +58,13 @@ class Exam extends Model
     public function grades(): HasMany
     {
         return $this->hasMany(Grade::class);
+    }
+
+    /**
+     * @return HasMany<ExamQuestion, $this>
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ExamQuestion::class)->orderBy('position')->orderBy('id');
     }
 }

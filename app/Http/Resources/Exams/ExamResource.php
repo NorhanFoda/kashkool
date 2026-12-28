@@ -24,6 +24,10 @@ class ExamResource extends JsonResource
             'group_id' => $this->group_id,
             'group_name' => $this->whenLoaded('group', fn (): string => $this->group->name),
             'graded_count' => $this->whenCounted('grades'),
+            'center_name' => $this->whenLoaded('organization', fn (): string => $this->organization->name),
+            'has_paper' => $this->paper_path !== null,
+            'paper_name' => $this->paper_name,
+            'paper_size' => $this->paper_size,
         ];
     }
 }
