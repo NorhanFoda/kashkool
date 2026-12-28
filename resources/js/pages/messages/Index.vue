@@ -31,6 +31,7 @@ const typeOptions = [
     { value: 'absence', label: 'غياب' },
     { value: 'lateness', label: 'تأخير' },
     { value: 'payment_reminder', label: 'تذكير دفع' },
+    { value: 'grade', label: 'درجة' },
 ];
 
 function filterUrl(change: { status?: string; type?: string }) {

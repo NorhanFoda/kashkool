@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MessageStatus;
+use App\Enums\MessageType;
 use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use App\Enums\StudentStatus;
@@ -8,6 +9,8 @@ use App\Models\Attendance;
 use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
+use App\Models\Exam;
+use App\Models\Grade;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\Message;
@@ -127,4 +130,15 @@ test('the demo center has fees to collect: unpaid, partly paid and paid, each pa
         ->and(Charge::query()->withoutGlobalScopes()->settled()->count())->toBeGreaterThan(0)
         ->and($payments->count())->toBeGreaterThan(0)
         ->and($payments->pluck('receipt_no')->unique()->count())->toBe($payments->count());
+});
+
+test('every demo group has an exam with grades, some students without one, and grade messages ready', function () {
+    expect(Exam::query()->withoutGlobalScopes()->count())->toBe(3);
+
+    foreach (Exam::query()->withoutGlobalScopes()->withCount('grades')->get() as $exam) {
+        expect($exam->grades_count)->toBeGreaterThan(0)
+            ->and(Grade::query()->withoutGlobalScopes()->where('exam_id', $exam->id)->where('score', '>', $exam->max_score)->count())->toBe(0);
+    }
+
+    expect(Message::where('type', MessageType::GRADE)->count())->toBeGreaterThan(0);
 });

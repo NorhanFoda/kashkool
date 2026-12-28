@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $student_id
  * @property int|null $class_session_id The session an absence or lateness message is about.
  * @property int|null $charge_id The charge a payment reminder is about.
+ * @property int|null $exam_id The exam a grade message is about.
  * @property MessageType $type
  * @property string $body
  * @property bool $body_edited The teacher rewrote this message by hand.
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
+#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'exam_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
     use BelongsToOrganization;
@@ -99,6 +100,14 @@ class Message extends Model
     public function charge(): BelongsTo
     {
         return $this->belongsTo(Charge::class);
+    }
+
+    /**
+     * @return BelongsTo<Exam, $this>
+     */
+    public function exam(): BelongsTo
+    {
+        return $this->belongsTo(Exam::class);
     }
 
     /**

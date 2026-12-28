@@ -17,6 +17,8 @@ return new class extends Migration
             $table->foreignId('class_session_id')->nullable()->constrained('class_sessions')->nullOnDelete();
             // The charge a payment reminder is about (empty for other types).
             $table->foreignId('charge_id')->nullable()->constrained('charges')->nullOnDelete();
+            // The exam a grade message is about (empty for other types).
+            $table->foreignId('exam_id')->nullable()->constrained('exams')->nullOnDelete();
             $table->string('type', 30);
             $table->text('body');
             // True once the teacher rewrote this one message, so re-preparing never overwrites it.
@@ -36,6 +38,8 @@ return new class extends Migration
             // One payment reminder per charge, guardian and day (NULLs of other types never clash).
             $table->unique(['organization_id', 'charge_id', 'guardian_id', 'type', 'scheduled_for'], 'messages_reminder_unique');
             $table->index(['organization_id', 'charge_id']);
+            // One grade message per exam, student and guardian (NULLs of other types never clash).
+            $table->unique(['organization_id', 'exam_id', 'student_id', 'guardian_id', 'type'], 'messages_grade_unique');
         });
     }
 

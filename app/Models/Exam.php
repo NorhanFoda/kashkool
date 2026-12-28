@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use Database\Factories\ExamFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,7 +24,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['group_id', 'title', 'date', 'max_score'])]
 class Exam extends Model
 {
-    use BelongsToOrganization;
+    /** @use HasFactory<ExamFactory> */
+    use BelongsToOrganization, HasFactory;
 
     /**
      * @return array<string, string>

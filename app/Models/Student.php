@@ -20,6 +20,8 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string|null $notes
  * @property StudentStatus $status
+ * @property-read string|null $score The grade of one exam; set by ExamRosterQuery.
+ * @property-read bool $was_absent Absent from a session of the exam's group on the exam date; set by ExamRosterQuery.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -58,6 +60,27 @@ class Student extends Model
             ->where(fn ($status) => $status
                 ->where('status', StudentStatus::ACTIVE)
                 ->orWhereHas('attendances', fn ($attendances) => $attendances->where('class_session_id', $session->id)));
+    }
+
+    /**
+     * Students who belong in the grade list of an exam: active and enrolled in its group on its date,
+     * plus anyone who already has a grade for it (for example a student stopped later).
+     *
+     * @param  Builder<Student>  $query
+     */
+    #[Scope]
+    protected function onRosterOfExam(Builder $query, Exam $exam): void
+    {
+        $date = $exam->date->toDateString();
+
+        $query->where(fn ($roster) => $roster
+            ->where(fn ($enrolled) => $enrolled
+                ->where('status', StudentStatus::ACTIVE)
+                ->whereHas('enrollments', fn ($enrollments) => $enrollments
+                    ->where('group_id', $exam->group_id)
+                    ->whereDate('started_at', '<=', $date)
+                    ->where(fn ($period) => $period->whereNull('ended_at')->orWhereDate('ended_at', '>=', $date))))
+            ->orWhereHas('grades', fn ($grades) => $grades->where('exam_id', $exam->id)));
     }
 
     /**

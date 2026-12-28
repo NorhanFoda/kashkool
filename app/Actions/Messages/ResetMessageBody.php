@@ -4,6 +4,8 @@ namespace App\Actions\Messages;
 
 use App\Enums\MessageStatus;
 use App\Models\Charge;
+use App\Models\Exam;
+use App\Models\Grade;
 use App\Models\Message;
 use Illuminate\Support\Facades\DB;
 
@@ -15,10 +17,11 @@ class ResetMessageBody
     public function __construct(
         private readonly BuildAttendanceMessageBody $buildBody,
         private readonly BuildPaymentReminderBody $buildReminderBody,
+        private readonly BuildGradeMessageBody $buildGradeBody,
     ) {}
 
     /**
-     * @return bool False when the message can no longer be reset (sent, skipped or not about a session or a charge).
+     * @return bool False when the message can no longer be reset (sent, skipped or not about a session, a charge or an exam).
      */
     public function handle(Message $message): bool
     {
@@ -35,7 +38,11 @@ class ResetMessageBody
                 return false;
             }
 
-            $body = $current->charge_id !== null ? $this->reminderBody($current) : $this->attendanceBody($current);
+            $body = match (true) {
+                $current->charge_id !== null => $this->reminderBody($current),
+                $current->exam_id !== null => $this->gradeBody($current),
+                default => $this->attendanceBody($current),
+            };
 
             if ($body === null) {
                 return false;
@@ -65,5 +72,18 @@ class ResetMessageBody
             ->first();
 
         return $charge === null || $charge->balance() === 0 ? null : $this->buildReminderBody->handle($charge, $message->organization);
+    }
+
+    private function gradeBody(Message $message): ?string
+    {
+        $exam = Exam::query()->with('group')->whereKey($message->exam_id)->first();
+
+        if ($exam === null) {
+            return null;
+        }
+
+        $grade = Grade::query()->where('exam_id', $exam->id)->where('student_id', $message->student_id)->first();
+
+        return $grade === null ? null : $this->buildGradeBody->handle($exam, $message->student, $grade->score, $message->organization);
     }
 }

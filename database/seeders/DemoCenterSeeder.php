@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Exams\SaveExam;
+use App\Actions\Exams\SaveGrades;
 use App\Actions\Groups\SaveGroup;
 use App\Actions\Messages\PrepareRecentAttendanceMessages;
 use App\Actions\Payments\GenerateMonthlyCharges;
@@ -17,6 +19,7 @@ use App\Models\Attendance;
 use App\Models\Charge;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
+use App\Models\Exam;
 use App\Models\Group;
 use App\Models\GroupSchedule;
 use App\Models\Guardian;
@@ -77,6 +80,7 @@ class DemoCenterSeeder extends Seeder
         $this->createHistory($groups['arabic'], $owner, leaveLatestUnmarked: true);
 
         $this->createCharges($owner);
+        $this->createExams($groups);
 
         // Absent and late students of the last 30 days already have their messages ready.
         app(PrepareRecentAttendanceMessages::class)->handle();
@@ -363,6 +367,35 @@ class DemoCenterSeeder extends Seeder
                 2 => $recordPayment->handle($charge, $charge->amount - 2000, 2000, PaymentMethod::BANK_TRANSFER, $paidAt, $owner),
                 default => null,
             };
+        }
+    }
+
+    /**
+     * One exam ten days ago for every group, graded for most students. Every fifth student did not sit it, so
+     * the grade list shows an empty score, and the graded students already have their grade messages ready.
+     *
+     * @param  array<string, Group>  $groups
+     */
+    private function createExams(array $groups): void
+    {
+        $saveExam = app(SaveExam::class);
+        $saveGrades = app(SaveGrades::class);
+
+        foreach ($groups as $group) {
+            $exam = $saveExam->handle(new Exam, [
+                'group_id' => $group->id,
+                'title' => 'امتحان الشهر',
+                'date' => Carbon::today()->subDays(10)->toDateString(),
+                'max_score' => 20,
+            ]);
+
+            $scores = [];
+
+            foreach (Student::query()->onRosterOfExam($exam)->orderBy('name')->get()->values() as $position => $student) {
+                $scores[$student->id] = $position % 5 === 4 ? null : 20 - ($position * 3 % 9);
+            }
+
+            $saveGrades->handle($exam, $scores);
         }
     }
 }

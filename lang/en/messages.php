@@ -6,6 +6,8 @@ return [
     'absence' => "{student} was absent from {group} on {day} {date}.\n{center}",
     'lateness' => "{student} was late to {group} on {day} {date}.\n{center}",
 
+    'grade' => "{student} scored {score} out of {max} in the {exam} exam ({group}) on {date}.\n{center}",
+
     'prepared' => '{0} No new messages to prepare.|{1} One message prepared.|[2,*] :count messages prepared.',
     'not_updated' => 'The status of this message cannot be changed.',
     'opted_out' => 'This guardian asked to stop messages, so the message was skipped and will not be sent.',

@@ -3,6 +3,8 @@
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeReminderController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamGradeController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupSessionController;
 use App\Http\Controllers\GuardianController;
@@ -19,42 +21,68 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+
+    // Groups, and the sessions added to or changed inside one group.
     Route::resource('groups', GroupController::class);
+    Route::prefix('groups/{group}/sessions')->name('groups.sessions.')->controller(GroupSessionController::class)->group(function () {
+        Route::post('/', 'store')->name('store');
+        Route::patch('{classSession}/cancel', 'cancel')->scopeBindings()->name('cancel');
+        Route::patch('{classSession}/postpone', 'postpone')->scopeBindings()->name('postpone');
+    });
+
+    // Students and their enrollments in groups.
     Route::resource('students', StudentController::class)->except(['show', 'destroy']);
-    Route::post('students/{student}/enrollments', [StudentEnrollmentController::class, 'store'])->name('students.enrollments.store');
-    Route::patch('students/{student}/enrollments/{enrollment}', [StudentEnrollmentController::class, 'update'])
-        ->scopeBindings()
-        ->name('students.enrollments.update');
-    Route::delete('students/{student}/enrollments/{enrollment}', [StudentEnrollmentController::class, 'destroy'])
-        ->scopeBindings()
-        ->name('students.enrollments.destroy');
-    Route::get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
-    Route::get('guardians/search', [GuardianController::class, 'search'])->name('guardians.search');
-    Route::delete('guardians/{guardian}', [GuardianController::class, 'destroy'])->name('guardians.destroy');
     Route::patch('students/{student}/status', [StudentController::class, 'toggleStatus'])->name('students.status');
-    Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
-    Route::get('sessions/{classSession}', [SessionController::class, 'show'])->name('sessions.show');
-    Route::put('sessions/{classSession}/attendance/{student}', [AttendanceController::class, 'update'])->name('sessions.attendance.update');
-    Route::post('sessions/{classSession}/attendance/present', [AttendanceController::class, 'markAllPresent'])->name('sessions.attendance.present');
-    Route::get('sessions/{classSession}/messages', [SessionMessageController::class, 'index'])->name('sessions.messages.index');
-    Route::post('sessions/{classSession}/messages', [SessionMessageController::class, 'prepare'])->name('sessions.messages.prepare');
-    Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::post('messages', [MessageController::class, 'prepare'])->name('messages.prepare');
-    Route::patch('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
-    Route::delete('messages/{message}/body', [MessageController::class, 'resetBody'])->name('messages.body.destroy');
-    Route::patch('messages/{message}/body', [MessageController::class, 'updateBody'])->name('messages.body.update');
-    Route::get('charges', [ChargeController::class, 'index'])->name('charges.index');
-    Route::post('charges/{charge}/payments', [PaymentController::class, 'store'])->name('charges.payments.store');
-    Route::post('charges/{charge}/reminders', [ChargeReminderController::class, 'store'])->name('charges.reminders.store');
-    Route::get('overdue', [OverdueController::class, 'index'])->name('overdue.index');
+    Route::prefix('students/{student}/enrollments')->name('students.enrollments.')->controller(StudentEnrollmentController::class)->group(function () {
+        Route::post('/', 'store')->name('store');
+        Route::patch('{enrollment}', 'update')->scopeBindings()->name('update');
+        Route::delete('{enrollment}', 'destroy')->scopeBindings()->name('destroy');
+    });
+
+    // Exams and the grades entered for them.
+    Route::resource('exams', ExamController::class);
+    Route::put('exams/{exam}/grades', [ExamGradeController::class, 'update'])->name('exams.grades.update');
+
+    // Guardians.
+    Route::prefix('guardians')->name('guardians.')->controller(GuardianController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('search', 'search')->name('search');
+        Route::delete('{guardian}', 'destroy')->name('destroy');
+    });
+
+    // Sessions: the calendar, one session's attendance and its prepared messages.
+    Route::prefix('sessions')->name('sessions.')->group(function () {
+        Route::controller(SessionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{classSession}', 'show')->name('show');
+        });
+        Route::controller(AttendanceController::class)->group(function () {
+            Route::put('{classSession}/attendance/{student}', 'update')->name('attendance.update');
+            Route::post('{classSession}/attendance/present', 'markAllPresent')->name('attendance.present');
+        });
+        Route::controller(SessionMessageController::class)->group(function () {
+            Route::get('{classSession}/messages', 'index')->name('messages.index');
+            Route::post('{classSession}/messages', 'prepare')->name('messages.prepare');
+        });
+    });
+
+    // Messages to guardians.
+    Route::prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'prepare')->name('prepare');
+        Route::patch('{message}', 'update')->name('update');
+        Route::patch('{message}/body', 'updateBody')->name('body.update');
+        Route::delete('{message}/body', 'resetBody')->name('body.destroy');
+    });
+
+    // Fees: charges, payments, receipts, overdue list and payment reminders.
+    Route::prefix('charges')->name('charges.')->group(function () {
+        Route::get('/', [ChargeController::class, 'index'])->name('index');
+        Route::post('{charge}/payments', [PaymentController::class, 'store'])->name('payments.store');
+        Route::post('{charge}/reminders', [ChargeReminderController::class, 'store'])->name('reminders.store');
+    });
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
-    Route::post('groups/{group}/sessions', [GroupSessionController::class, 'store'])->name('groups.sessions.store');
-    Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])
-        ->scopeBindings()
-        ->name('groups.sessions.cancel');
-    Route::patch('groups/{group}/sessions/{classSession}/postpone', [GroupSessionController::class, 'postpone'])
-        ->scopeBindings()
-        ->name('groups.sessions.postpone');
+    Route::get('overdue', [OverdueController::class, 'index'])->name('overdue.index');
 });
 
 require __DIR__.'/settings.php';

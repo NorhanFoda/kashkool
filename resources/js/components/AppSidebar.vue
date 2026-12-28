@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import {
     CalendarDays,
+    ClipboardList,
     Clock,
     GraduationCap,
     LayoutGrid,
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as chargesIndex } from '@/routes/charges';
+import { index as examsIndex } from '@/routes/exams';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
 import { index as overdueIndex } from '@/routes/overdue';
@@ -57,6 +59,11 @@ const mainNavItems: NavItem[] = [
         title: 'أولياء الأمور',
         href: guardiansIndex(),
         icon: UsersRound,
+    },
+    {
+        title: 'الامتحانات',
+        href: examsIndex(),
+        icon: ClipboardList,
     },
     {
         title: 'المدفوعات',

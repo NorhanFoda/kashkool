@@ -8,6 +8,9 @@ return [
 
     'payment_reminder' => "السلام عليكم ورحمة الله،\nبنفكّر حضرتك بمصروفات {student} ({group})، المتبقي منها {amount} جنيه وميعاد السداد {due_date}.\nشاكرين لحضرتك تعاونكم.\n{center}",
 
+    // Only that student's grade: no ranking and no comparison with other students.
+    'grade' => "السلام عليكم ورحمة الله،\nنتيجة {student} في امتحان {exam} ({group}) بتاريخ {date}: {score} من {max}.\nربنا يوفقه.\n{center}",
+
     'prepared' => '{0} مفيش رسائل جديدة للتجهيز.|{1} تم تجهيز رسالة واحدة.|[2,*] تم تجهيز :count رسائل.',
     'not_updated' => 'مينفعش تتغير حالة الرسالة دي.',
     'opted_out' => 'ولي الأمر ده طلب إيقاف الرسائل، فالرسالة اتخطت ومش هتتبعت.',

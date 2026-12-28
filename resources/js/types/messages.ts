@@ -7,7 +7,7 @@ export type MessageStatus =
 
 export type SessionMessage = {
     id: number;
-    type: 'absence' | 'lateness' | 'payment_reminder';
+    type: 'absence' | 'lateness' | 'payment_reminder' | 'grade';
     type_label: string;
     status: MessageStatus;
     status_label: string;
