@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureOwner;
+use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\EnsureTenantUser;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -18,7 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        $middleware->alias(['owner' => EnsureOwner::class]);
+        $middleware->alias([
+            'owner' => EnsureOwner::class,
+            'super_admin' => EnsureSuperAdmin::class,
+            'tenant' => EnsureTenantUser::class,
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,

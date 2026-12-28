@@ -16,7 +16,7 @@ class OrganizationScope implements Scope
     /**
      * Limit every query to the authenticated user's organization.
      *
-     * Fails closed: a logged-in user without an organization matches no rows.
+     * Fails closed: a logged-in user without an organization matches no rows. The super admin is the one exception.
      * Console and queue contexts have no user, so they must scope explicitly.
      *
      * @param  Builder<covariant Model>  $builder
@@ -29,6 +29,11 @@ class OrganizationScope implements Scope
 
         /** @var User $user */
         $user = Auth::user();
+
+        // The platform owner sees every organization's data (BRD section 5, tenant isolation).
+        if ($user->isSuperAdmin()) {
+            return;
+        }
 
         $builder->where($model->qualifyColumn('organization_id'), $user->organization_id);
     }

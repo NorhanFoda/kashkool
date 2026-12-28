@@ -64,6 +64,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->belongsTo(Organization::class);
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::SUPER_ADMIN;
+    }
+
     public function isOwner(): bool
     {
         return $this->role === UserRole::OWNER;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeReminderController;
@@ -25,7 +26,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
-Route::middleware(['auth'])->group(function () {
+// The platform administration: only the super admin (the owner of the product) enters.
+Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', AdminDashboardController::class)->name('index');
+});
+
+Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Groups, and the sessions added to or changed inside one group.

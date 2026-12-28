@@ -10,6 +10,7 @@ import {
     MessageSquare,
     ScrollText,
     Users,
+    ShieldCheck,
     UserCog,
     UsersRound,
     Wallet,
@@ -28,6 +29,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as adminIndex } from '@/routes/admin';
 import { index as chargesIndex } from '@/routes/charges';
 import { index as examsIndex } from '@/routes/exams';
 import { index as groupsIndex } from '@/routes/groups';
@@ -109,11 +111,24 @@ const mainNavItems: NavItem[] = [
 
 // An assistant never sees the owner's screens (monthly reports, message texts, team).
 const page = usePage();
-const navItems = computed(() =>
-    mainNavItems.filter(
-        (item) => !item.ownerOnly || page.props.auth.user.role === 'owner',
-    ),
-);
+const adminNavItems: NavItem[] = [
+    {
+        title: 'إدارة المنصة',
+        href: adminIndex(),
+        icon: ShieldCheck,
+    },
+];
+
+// The super admin has no center: only the platform screens. Assistants miss the owner's screens.
+const navItems = computed(() => {
+    const role = page.props.auth.user.role;
+
+    if (role === 'super_admin') {
+        return adminNavItems;
+    }
+
+    return mainNavItems.filter((item) => !item.ownerOnly || role === 'owner');
+});
 </script>
 
 <template>
