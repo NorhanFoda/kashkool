@@ -5,6 +5,11 @@ return [
         'center' => 'مركز',
         'school' => 'مدرسة',
     ],
+    'user_role' => [
+        'owner' => 'المالك',
+        'assistant' => 'مساعد',
+        'super_admin' => 'مدير المنصة',
+    ],
     'student_status' => [
         'active' => 'نشط',
         'inactive' => 'غير نشط',

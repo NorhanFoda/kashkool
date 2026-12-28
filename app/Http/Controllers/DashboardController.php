@@ -9,23 +9,28 @@ use App\Queries\Dashboard\CollectedThisMonthQuery;
 use App\Queries\Dashboard\FrequentAbsenteesQuery;
 use App\Queries\Payments\OverdueSummaryQuery;
 use App\Queries\Sessions\ListSessionsByDayQuery;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
     public function __invoke(
+        Request $request,
         CollectedThisMonthQuery $collected,
         OverdueSummaryQuery $overdue,
         ActiveStudentsCountQuery $students,
         ListSessionsByDayQuery $todaySessions,
         FrequentAbsenteesQuery $absentees,
     ): Response {
-        $overall = $overdue();
+        // Money figures belong to the owner: an assistant gets none of them (and the queries do not run).
+        $canSeeMoney = $request->user()->isOwner();
+        $overall = $canSeeMoney ? $overdue() : null;
 
         return Inertia::render('Dashboard', [
-            'collected' => $collected() / 100,
-            'overdue' => ['total' => $overall['total'] / 100, 'count' => $overall['count']],
+            'canSeeMoney' => $canSeeMoney,
+            'collected' => $canSeeMoney ? $collected() / 100 : null,
+            'overdue' => $overall === null ? null : ['total' => $overall['total'] / 100, 'count' => $overall['count']],
             'studentsCount' => $students(),
             'sessions' => DaySessionResource::collection($todaySessions(today()->toDateString()))->resolve(),
             'absentees' => FrequentAbsenteeResource::collection($absentees())->resolve(),

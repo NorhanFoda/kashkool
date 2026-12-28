@@ -8,4 +8,5 @@ export * from './payments';
 export * from './reports';
 export * from './sessions';
 export * from './students';
+export * from './team';
 export * from './ui';

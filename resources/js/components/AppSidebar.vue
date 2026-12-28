@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ClipboardList,
@@ -10,9 +10,11 @@ import {
     MessageSquare,
     ScrollText,
     Users,
+    UserCog,
     UsersRound,
     Wallet,
 } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -36,6 +38,7 @@ import { index as reportsIndex } from '@/routes/reports';
 import { edit as editNotifications } from '@/routes/notifications';
 import { index as sessionsIndex } from '@/routes/sessions';
 import { index as studentsIndex } from '@/routes/students';
+import { index as teamIndex } from '@/routes/team';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -83,6 +86,7 @@ const mainNavItems: NavItem[] = [
         title: 'التقارير الشهرية',
         href: reportsIndex(),
         icon: FileText,
+        ownerOnly: true,
     },
     {
         title: 'سجل الرسائل',
@@ -93,8 +97,23 @@ const mainNavItems: NavItem[] = [
         title: 'قوالب الرسائل',
         href: editNotifications(),
         icon: MessageSquare,
+        ownerOnly: true,
+    },
+    {
+        title: 'الفريق',
+        href: teamIndex(),
+        icon: UserCog,
+        ownerOnly: true,
     },
 ];
+
+// An assistant never sees the owner's screens (monthly reports, message texts, team).
+const page = usePage();
+const navItems = computed(() =>
+    mainNavItems.filter(
+        (item) => !item.ownerOnly || page.props.auth.user.role === 'owner',
+    ),
+);
 </script>
 
 <template>
@@ -112,7 +131,7 @@ const mainNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="navItems" />
         </SidebarContent>
 
         <SidebarFooter>

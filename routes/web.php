@@ -20,6 +20,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SessionMessageController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentEnrollmentController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -101,10 +102,17 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Monthly reports per student and the messages prepared from them.
-    Route::prefix('reports')->name('reports.')->group(function () {
+    Route::prefix('reports')->name('reports.')->middleware('owner')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::post('messages', [ReportMessageController::class, 'store'])->name('messages.store');
         Route::post('students/{student}/messages', [ReportMessageController::class, 'storeForStudent'])->name('students.messages.store');
+    });
+
+    // The team: the owner adds and removes assistants.
+    Route::prefix('team')->name('team.')->middleware('owner')->controller(TeamController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::delete('{user}', 'destroy')->whereNumber('user')->name('destroy');
     });
 
     // Fees: charges, payments, receipts, overdue list and payment reminders.

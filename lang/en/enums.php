@@ -5,6 +5,11 @@ return [
         'center' => 'Center',
         'school' => 'Tutor / School',
     ],
+    'user_role' => [
+        'owner' => 'Owner',
+        'assistant' => 'Assistant',
+        'super_admin' => 'Platform admin',
+    ],
     'student_status' => [
         'active' => 'Active',
         'inactive' => 'Inactive',

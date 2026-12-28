@@ -17,8 +17,9 @@ import { edit as editStudent, index as studentsIndex } from '@/routes/students';
 import type { DaySession, FrequentAbsentee } from '@/types';
 
 defineProps<{
-    collected: number;
-    overdue: { total: number; count: number };
+    canSeeMoney: boolean;
+    collected: number | null;
+    overdue: { total: number; count: number } | null;
     studentsCount: number;
     sessions: DaySession[];
     absentees: FrequentAbsentee[];
@@ -45,7 +46,10 @@ const cardClass = 'transition-colors hover:bg-muted/40';
         />
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card data-test="card-collected">
+            <Card
+                v-if="canSeeMoney && collected !== null"
+                data-test="card-collected"
+            >
                 <CardHeader>
                     <CardDescription>المحصّل الشهر ده</CardDescription>
                     <CardTitle class="text-2xl">
@@ -54,7 +58,11 @@ const cardClass = 'transition-colors hover:bg-muted/40';
                 </CardHeader>
             </Card>
 
-            <Link :href="overdueIndex()" data-test="card-overdue">
+            <Link
+                v-if="canSeeMoney && overdue !== null"
+                :href="overdueIndex()"
+                data-test="card-overdue"
+            >
                 <Card :class="cardClass">
                     <CardHeader>
                         <CardDescription>المتأخرات</CardDescription>
