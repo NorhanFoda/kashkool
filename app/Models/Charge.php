@@ -33,7 +33,7 @@ class Charge extends Model
 {
     use BelongsToOrganization;
 
-    private const SETTLED_SQL = '(select coalesce(sum(payments.amount + payments.discount), 0) from payments where payments.charge_id = charges.id)';
+    public const SETTLED_SQL = '(select coalesce(sum(payments.amount + payments.discount), 0) from payments where payments.charge_id = charges.id)';
 
     /**
      * @return array<string, string>
@@ -68,6 +68,26 @@ class Charge extends Model
     protected function settled(Builder $query): void
     {
         $query->whereRaw('charges.amount <= '.self::SETTLED_SQL);
+    }
+
+    /**
+     * Unpaid charges whose due date has passed.
+     *
+     * @param  Builder<Charge>  $query
+     */
+    #[Scope]
+    protected function overdue(Builder $query): void
+    {
+        $query->unsettled()->whereDate('charges.due_date', '<', today()->toDateString());
+    }
+
+    /**
+     * @param  Builder<Charge>  $query
+     */
+    #[Scope]
+    protected function orderByBalance(Builder $query, string $direction = 'desc'): void
+    {
+        $query->orderByRaw('(charges.amount - '.self::SETTLED_SQL.') '.($direction === 'asc' ? 'asc' : 'desc'));
     }
 
     /**

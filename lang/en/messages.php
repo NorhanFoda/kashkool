@@ -2,6 +2,7 @@
 
 return [
     // The texts that go to guardians are always the Arabic ones (lang/ar/messages.php).
+    'payment_reminder' => "A reminder: {amount} EGP is still due for {student} ({group}), by {due_date}.\n{center}",
     'absence' => "{student} was absent from {group} on {day} {date}.\n{center}",
     'lateness' => "{student} was late to {group} on {day} {date}.\n{center}",
 
@@ -15,10 +16,15 @@ return [
         'day' => 'Day',
         'date' => 'Date',
         'center' => 'Center name',
+        'amount' => 'Amount left',
+        'due_date' => 'Due date',
     ],
     'attributes' => [
         'absence_template' => 'Absence message',
         'lateness_template' => 'Lateness message',
+        'payment_reminder_template' => 'Payment reminder message',
+        'reminder_before_days' => 'days before the due date',
+        'reminder_after_days' => 'days after the due date',
     ],
     'body_updated' => 'Only this message was changed.',
     'body_not_updated' => 'This message can no longer be edited because it was sent or skipped.',

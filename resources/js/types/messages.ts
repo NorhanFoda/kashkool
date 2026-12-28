@@ -7,7 +7,7 @@ export type MessageStatus =
 
 export type SessionMessage = {
     id: number;
-    type: 'absence' | 'lateness';
+    type: 'absence' | 'lateness' | 'payment_reminder';
     type_label: string;
     status: MessageStatus;
     status_label: string;
@@ -31,6 +31,15 @@ export type MessagePlaceholder = {
     key: string;
     label: string;
     sample: string;
+};
+
+export type PaymentReminderSettings = {
+    enabled: boolean;
+    before_days: number;
+    after_days: number;
+    template: string;
+    default_template: string;
+    placeholders: MessagePlaceholder[];
 };
 
 export type MessageTemplates = {

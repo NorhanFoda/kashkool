@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('charges:generate')->dailyAt('01:00')->timezone('Africa/Cairo');
+Schedule::command('charges:remind')->dailyAt('08:00')->timezone('Africa/Cairo');

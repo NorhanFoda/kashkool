@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\ChargeReminderController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupSessionController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\OverdueController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SessionMessageController;
@@ -43,6 +45,8 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('messages/{message}/body', [MessageController::class, 'updateBody'])->name('messages.body.update');
     Route::get('charges', [ChargeController::class, 'index'])->name('charges.index');
     Route::post('charges/{charge}/payments', [PaymentController::class, 'store'])->name('charges.payments.store');
+    Route::post('charges/{charge}/reminders', [ChargeReminderController::class, 'store'])->name('charges.reminders.store');
+    Route::get('overdue', [OverdueController::class, 'index'])->name('overdue.index');
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
     Route::post('groups/{group}/sessions', [GroupSessionController::class, 'store'])->name('groups.sessions.store');
     Route::patch('groups/{group}/sessions/{classSession}/cancel', [GroupSessionController::class, 'cancel'])

@@ -13,6 +13,8 @@ use App\Models\User;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
+    // Mid-month: near month end the charges page opens next month's charge too, which these tests do not expect.
+    $this->travelTo(now()->startOfMonth()->addDays(10));
     $this->owner = User::factory()->create();
     $this->actingAs($this->owner);
     $this->charge = paymentsTestCharge($this->owner->organization_id);

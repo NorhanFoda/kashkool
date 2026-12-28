@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
+import RecordPaymentDialog from '@/components/payments/RecordPaymentDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { formatMoney } from '@/lib/money';
 import { index } from '@/routes/charges';
-import { store } from '@/routes/charges/payments';
 import type {
     Charge,
     ChargeStatus,
@@ -25,7 +14,7 @@ import type {
     PaymentMethodOption,
 } from '@/types';
 
-const props = defineProps<{
+defineProps<{
     charges: Paginated<Charge>;
     filter: string;
     methods: PaymentMethodOption[];
@@ -52,37 +41,7 @@ const badgeVariants: Record<
     unpaid: 'outline',
 };
 
-const selectClass =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
-
-const today = new Date().toLocaleDateString('en-CA');
-
 const paying = ref<Charge | null>(null);
-
-const form = useForm({
-    amount: '',
-    discount: '',
-    method: props.methods[0]?.value ?? 'cash',
-    paid_at: today,
-});
-
-function startPayment(charge: Charge): void {
-    paying.value = charge;
-    form.reset();
-    form.clearErrors();
-    form.amount = String(charge.balance);
-}
-
-function save(): void {
-    if (paying.value === null) {
-        return;
-    }
-
-    form.post(store.url({ charge: paying.value.id }), {
-        preserveScroll: true,
-        onSuccess: () => (paying.value = null),
-    });
-}
 </script>
 
 <template>
@@ -168,7 +127,7 @@ function save(): void {
                     <Button
                         size="sm"
                         data-test="record-payment"
-                        @click="startPayment(charge)"
+                        @click="paying = charge"
                     >
                         تسجيل دفعة
                     </Button>
@@ -209,94 +168,9 @@ function save(): void {
         </div>
     </div>
 
-    <Dialog
-        :open="paying !== null"
-        @update:open="(open: boolean) => !open && (paying = null)"
-    >
-        <DialogContent v-if="paying" class="sm:max-w-md">
-            <DialogHeader>
-                <DialogTitle
-                    >تسجيل دفعة · {{ paying.student_name }}</DialogTitle
-                >
-                <DialogDescription>
-                    {{ paying.description }} · المتبقي
-                    {{ formatMoney(paying.balance) }}
-                </DialogDescription>
-            </DialogHeader>
-
-            <form class="grid gap-4" @submit.prevent="save">
-                <div class="grid gap-1.5">
-                    <Label for="payment-amount">المبلغ المدفوع (جنيه)</Label>
-                    <Input
-                        id="payment-amount"
-                        v-model="form.amount"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputmode="decimal"
-                        data-test="payment-amount"
-                    />
-                    <InputError :message="form.errors.amount" />
-                </div>
-                <div class="grid gap-1.5">
-                    <Label for="payment-discount">خصم (جنيه)</Label>
-                    <Input
-                        id="payment-discount"
-                        v-model="form.discount"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        inputmode="decimal"
-                        data-test="payment-discount"
-                    />
-                    <InputError :message="form.errors.discount" />
-                </div>
-                <div class="grid gap-1.5">
-                    <Label for="payment-method">طريقة الدفع</Label>
-                    <select
-                        id="payment-method"
-                        v-model="form.method"
-                        :class="selectClass"
-                        data-test="payment-method"
-                    >
-                        <option
-                            v-for="method in methods"
-                            :key="method.value"
-                            :value="method.value"
-                        >
-                            {{ method.label }}
-                        </option>
-                    </select>
-                    <InputError :message="form.errors.method" />
-                </div>
-                <div class="grid gap-1.5">
-                    <Label for="payment-date">تاريخ الدفع</Label>
-                    <Input
-                        id="payment-date"
-                        v-model="form.paid_at"
-                        type="date"
-                        :max="today"
-                    />
-                    <InputError :message="form.errors.paid_at" />
-                </div>
-
-                <DialogFooter class="gap-2">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        @click="paying = null"
-                    >
-                        إلغاء
-                    </Button>
-                    <Button
-                        type="submit"
-                        :disabled="form.processing"
-                        data-test="save-payment"
-                    >
-                        تسجيل وطباعة الإيصال
-                    </Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
-    </Dialog>
+    <RecordPaymentDialog
+        :charge="paying"
+        :methods="methods"
+        @close="paying = null"
+    />
 </template>

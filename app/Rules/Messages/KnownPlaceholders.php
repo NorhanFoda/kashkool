@@ -11,6 +11,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final class KnownPlaceholders implements ValidationRule
 {
+    /**
+     * @param  list<string>  $allowed  The placeholder names this text may use.
+     */
+    public function __construct(private readonly array $allowed = Message::PLACEHOLDERS) {}
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value)) {
@@ -19,7 +24,7 @@ final class KnownPlaceholders implements ValidationRule
 
         preg_match_all('/\{([^{}]*)\}/', $value, $matches);
 
-        $unknown = array_values(array_unique(array_diff($matches[1], Message::PLACEHOLDERS)));
+        $unknown = array_values(array_unique(array_diff($matches[1], $this->allowed)));
 
         if ($unknown !== []) {
             $fail(__('messages.unknown_placeholder', [

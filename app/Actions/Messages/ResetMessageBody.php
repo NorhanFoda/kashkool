@@ -3,6 +3,7 @@
 namespace App\Actions\Messages;
 
 use App\Enums\MessageStatus;
+use App\Models\Charge;
 use App\Models\Message;
 use Illuminate\Support\Facades\DB;
 
@@ -11,10 +12,13 @@ use Illuminate\Support\Facades\DB;
  */
 class ResetMessageBody
 {
-    public function __construct(private readonly BuildAttendanceMessageBody $buildBody) {}
+    public function __construct(
+        private readonly BuildAttendanceMessageBody $buildBody,
+        private readonly BuildPaymentReminderBody $buildReminderBody,
+    ) {}
 
     /**
-     * @return bool False when the message can no longer be reset (sent, skipped or not about a session).
+     * @return bool False when the message can no longer be reset (sent, skipped or not about a session or a charge).
      */
     public function handle(Message $message): bool
     {
@@ -27,17 +31,39 @@ class ResetMessageBody
 
             if ($current === null
                 || ! in_array($current->status, [MessageStatus::PREPARED, MessageStatus::OPENED], true)
-                || $current->student_id === null
-                || $current->class_session_id === null) {
+                || $current->student_id === null) {
                 return false;
             }
 
-            $current->update([
-                'body' => $this->buildBody->handle($current->type, $current->classSession, $current->student, $current->organization),
-                'body_edited' => false,
-            ]);
+            $body = $current->charge_id !== null ? $this->reminderBody($current) : $this->attendanceBody($current);
+
+            if ($body === null) {
+                return false;
+            }
+
+            $current->update(['body' => $body, 'body_edited' => false]);
 
             return true;
         });
+    }
+
+    private function attendanceBody(Message $message): ?string
+    {
+        if ($message->class_session_id === null) {
+            return null;
+        }
+
+        return $this->buildBody->handle($message->type, $message->classSession, $message->student, $message->organization);
+    }
+
+    private function reminderBody(Message $message): ?string
+    {
+        $charge = Charge::query()
+            ->whereKey($message->charge_id)
+            ->withSum('payments as paid_amount', 'amount')
+            ->withSum('payments as discount_amount', 'discount')
+            ->first();
+
+        return $charge === null || $charge->balance() === 0 ? null : $this->buildReminderBody->handle($charge, $message->organization);
     }
 }

@@ -30,6 +30,7 @@ const typeOptions = [
     { value: 'all', label: 'كل الأنواع' },
     { value: 'absence', label: 'غياب' },
     { value: 'lateness', label: 'تأخير' },
+    { value: 'payment_reminder', label: 'تذكير دفع' },
 ];
 
 function filterUrl(change: { status?: string; type?: string }) {
@@ -53,7 +54,7 @@ function filterUrl(change: { status?: string; type?: string }) {
             <Heading
                 class="mb-0"
                 title="الرسائل"
-                description="كل رسائل الغياب والتأخير في مكان واحد، تقدري تفتحي واتساب أو تعدلي النص أو تعلّمي إنها اتبعتت."
+                description="كل رسائل الغياب والتأخير وتذكيرات الدفع في مكان واحد، تقدري تفتحي واتساب أو تعدلي النص أو تعلّمي إنها اتبعتت."
             />
             <div class="flex flex-wrap justify-end gap-2">
                 <Button as-child variant="ghost">

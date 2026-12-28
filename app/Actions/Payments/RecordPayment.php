@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\Actions\Messages\CancelPaymentReminders;
 use App\Enums\PaymentMethod;
 use App\Models\Charge;
 use App\Models\Organization;
@@ -12,10 +13,12 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Records money received against a charge, in full or in part, with an optional discount, and gives it
- * the next receipt number of the center (000001, 000002, ...).
+ * the next receipt number of the center (000001, 000002, ...). A charge paid in full loses its unopened reminders.
  */
 class RecordPayment
 {
+    public function __construct(private readonly CancelPaymentReminders $cancelReminders) {}
+
     /**
      * Returns null when nothing was saved: the amount plus the discount is zero or more than what is left.
      *
@@ -43,7 +46,7 @@ class RecordPayment
                 return null;
             }
 
-            return Payment::create([
+            $payment = Payment::create([
                 'charge_id' => $current->id,
                 'amount' => $amount,
                 'discount' => $discount,
@@ -52,6 +55,13 @@ class RecordPayment
                 'paid_at' => $paidAt,
                 'received_by' => $user->id,
             ]);
+
+            // Reminders stop once the charge is paid in full.
+            if ($total === $current->amount - $settled) {
+                $this->cancelReminders->handle($current);
+            }
+
+            return $payment;
         });
     }
 

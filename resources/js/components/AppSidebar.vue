@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import {
     CalendarDays,
+    Clock,
     GraduationCap,
     LayoutGrid,
     MessageSquare,
@@ -25,6 +26,7 @@ import { dashboard } from '@/routes';
 import { index as chargesIndex } from '@/routes/charges';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
+import { index as overdueIndex } from '@/routes/overdue';
 import { edit as editNotifications } from '@/routes/notifications';
 import { index as sessionsIndex } from '@/routes/sessions';
 import { index as studentsIndex } from '@/routes/students';
@@ -60,6 +62,11 @@ const mainNavItems: NavItem[] = [
         title: 'المدفوعات',
         href: chargesIndex(),
         icon: Wallet,
+    },
+    {
+        title: 'المتأخرات',
+        href: overdueIndex(),
+        icon: Clock,
     },
     {
         title: 'قوالب الرسائل',

@@ -8,13 +8,22 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { index as messagesIndex } from '@/routes/messages';
 import { edit, update } from '@/routes/notifications';
-import type { MessageTemplates, NotificationSettings } from '@/types';
+import { Input } from '@/components/ui/input';
+import type {
+    MessageTemplates,
+    NotificationSettings,
+    PaymentReminderSettings,
+} from '@/types';
 
-type TemplateField = 'absence_template' | 'lateness_template';
+type TemplateField =
+    | 'absence_template'
+    | 'lateness_template'
+    | 'payment_reminder_template';
 
 const props = defineProps<{
     notifications: NotificationSettings;
     templates: MessageTemplates;
+    reminders: PaymentReminderSettings;
 }>();
 
 defineOptions({
@@ -28,6 +37,10 @@ const form = useForm({
     lateness: props.notifications.lateness,
     absence_template: props.templates.templates.absence,
     lateness_template: props.templates.templates.lateness,
+    payment_reminder: props.reminders.enabled,
+    reminder_before_days: props.reminders.before_days,
+    reminder_after_days: props.reminders.after_days,
+    payment_reminder_template: props.reminders.template,
 });
 
 const textareaClass =
@@ -50,8 +63,11 @@ const sections = [
     },
 ];
 
-function preview(text: string): string {
-    return props.templates.placeholders.reduce(
+function preview(
+    text: string,
+    placeholders = props.templates.placeholders,
+): string {
+    return placeholders.reduce(
         (result, placeholder) =>
             result.replaceAll(placeholder.key, placeholder.sample),
         text,
@@ -81,6 +97,7 @@ function submit(): void {
             // An empty text goes back to the built-in one on the server.
             form.absence_template = props.templates.templates.absence;
             form.lateness_template = props.templates.templates.lateness;
+            form.payment_reminder_template = props.reminders.template;
         },
     });
 }
@@ -177,6 +194,132 @@ function submit(): void {
                         </p>
                         <p class="whitespace-pre-line">
                             {{ preview(form[section.field]) }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-4" data-test="payment-reminders">
+                <div class="flex items-start gap-3">
+                    <Checkbox
+                        id="payment_reminder"
+                        v-model="form.payment_reminder"
+                    />
+                    <div class="grid gap-1">
+                        <Label for="payment_reminder">تذكيرات الدفع</Label>
+                        <p class="text-sm text-muted-foreground">
+                            كل صباح بيتجهز تذكير لولي الأمر للرسوم اللي ميعادها
+                            قرب أو عدّى. التذكير بيقف لما الرسم يتدفع كامل.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="reminder_before_days">
+                            قبل الميعاد بكام يوم
+                        </Label>
+                        <Input
+                            id="reminder_before_days"
+                            v-model="form.reminder_before_days"
+                            type="number"
+                            min="0"
+                            max="14"
+                            data-test="reminder-before-days"
+                        />
+                        <p
+                            v-if="form.errors.reminder_before_days"
+                            class="text-sm text-destructive"
+                        >
+                            {{ form.errors.reminder_before_days }}
+                        </p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="reminder_after_days">
+                            بعد الميعاد بكام يوم
+                        </Label>
+                        <Input
+                            id="reminder_after_days"
+                            v-model="form.reminder_after_days"
+                            type="number"
+                            min="0"
+                            max="30"
+                            data-test="reminder-after-days"
+                        />
+                        <p
+                            v-if="form.errors.reminder_after_days"
+                            class="text-sm text-destructive"
+                        >
+                            {{ form.errors.reminder_after_days }}
+                        </p>
+                    </div>
+                </div>
+                <p class="text-sm text-muted-foreground">
+                    وبيتجهز تذكير كمان يوم الميعاد نفسه.
+                </p>
+
+                <div class="grid gap-2">
+                    <Label for="payment_reminder_template">نص الرسالة</Label>
+                    <textarea
+                        id="payment_reminder_template"
+                        v-model="form.payment_reminder_template"
+                        :class="textareaClass"
+                        maxlength="1000"
+                        data-test="payment_reminder_template"
+                    />
+                    <p
+                        v-if="form.errors.payment_reminder_template"
+                        class="text-sm text-destructive"
+                    >
+                        {{ form.errors.payment_reminder_template }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm text-muted-foreground">
+                            أضف للنص:
+                        </span>
+                        <Button
+                            v-for="placeholder in reminders.placeholders"
+                            :key="placeholder.key"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="
+                                insert(
+                                    'payment_reminder_template',
+                                    placeholder.key,
+                                )
+                            "
+                        >
+                            {{ placeholder.label }}
+                        </Button>
+                    </div>
+
+                    <div class="flex">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            @click="
+                                form.payment_reminder_template =
+                                    reminders.default_template
+                            "
+                        >
+                            الرجوع للنص الأصلي
+                        </Button>
+                    </div>
+
+                    <div class="rounded-md border border-dashed p-3 text-sm">
+                        <p class="mb-1 text-xs text-muted-foreground">
+                            شكل الرسالة (بأمثلة):
+                        </p>
+                        <p class="whitespace-pre-line">
+                            {{
+                                preview(
+                                    form.payment_reminder_template,
+                                    reminders.placeholders,
+                                )
+                            }}
                         </p>
                     </div>
                 </div>

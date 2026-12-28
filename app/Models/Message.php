@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $guardian_id
  * @property int|null $student_id
  * @property int|null $class_session_id The session an absence or lateness message is about.
+ * @property int|null $charge_id The charge a payment reminder is about.
  * @property MessageType $type
  * @property string $body
  * @property bool $body_edited The teacher rewrote this message by hand.
@@ -27,13 +28,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
+#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
     use BelongsToOrganization;
 
     /** The placeholders a message template may use, written {student} and so on. */
     public const PLACEHOLDERS = ['student', 'group', 'day', 'date', 'center'];
+
+    /** The placeholders a payment reminder template may use. */
+    public const REMINDER_PLACEHOLDERS = ['student', 'group', 'amount', 'due_date', 'center'];
 
     /**
      * Fills the {placeholders} of a template. Anything else in the text stays as it is.
@@ -87,6 +91,14 @@ class Message extends Model
     public function classSession(): BelongsTo
     {
         return $this->belongsTo(ClassSession::class);
+    }
+
+    /**
+     * @return BelongsTo<Charge, $this>
+     */
+    public function charge(): BelongsTo
+    {
+        return $this->belongsTo(Charge::class);
     }
 
     /**

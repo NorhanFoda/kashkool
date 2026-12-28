@@ -26,6 +26,10 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'type', 'phone', 'plan', 'settings'])]
 class Organization extends Model
 {
+    public const REMINDER_BEFORE_DAYS = 3;
+
+    public const REMINDER_AFTER_DAYS = 2;
+
     /** @use HasFactory<OrganizationFactory> */
     use HasFactory;
 
@@ -66,6 +70,19 @@ class Organization extends Model
         $text = __('messages.'.$type->value, [], 'ar');
 
         return is_string($text) ? $text : '';
+    }
+
+    /**
+     * Days before the due date and days after it on which a payment reminder is prepared.
+     *
+     * @return array{before: int, after: int}
+     */
+    public function reminderDays(): array
+    {
+        return [
+            'before' => (int) data_get($this->settings, 'reminders.before_days', self::REMINDER_BEFORE_DAYS),
+            'after' => (int) data_get($this->settings, 'reminders.after_days', self::REMINDER_AFTER_DAYS),
+        ];
     }
 
     /**

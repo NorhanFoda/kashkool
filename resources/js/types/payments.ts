@@ -16,6 +16,10 @@ export type Charge = {
     status_label: string;
 };
 
+export type OverdueCharge = Charge & {
+    days_late: number;
+};
+
 export type PaymentMethodOption = {
     value: string;
     label: string;
