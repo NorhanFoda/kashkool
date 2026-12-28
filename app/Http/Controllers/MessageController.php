@@ -22,10 +22,13 @@ class MessageController extends Controller
     public function index(ListMessagesRequest $request, MessagesQuery $messages): Response
     {
         return Inertia::render('messages/Index', [
-            'messages' => MessageResource::collection($messages($request->status(), $request->type()))->response()->getData(true),
+            'messages' => MessageResource::collection($messages($request->status(), $request->type(), $request->search(), $request->from(), $request->to()))->response()->getData(true),
             'filters' => [
                 'status' => $request->status()->value ?? 'all',
                 'type' => $request->type()->value ?? 'all',
+                'q' => $request->search(),
+                'from' => $request->from(),
+                'to' => $request->to(),
             ],
         ]);
     }

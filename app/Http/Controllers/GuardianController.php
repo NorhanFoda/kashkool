@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Guardians\DeleteGuardian;
+use App\Actions\Guardians\SetGuardianOptOut;
+use App\Http\Requests\Guardians\GuardianOptOutRequest;
 use App\Http\Resources\Guardians\GuardianResource;
 use App\Models\Guardian;
 use App\Models\Student;
@@ -45,6 +47,21 @@ class GuardianController extends Controller
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('guardians.deleted')]);
+
+        return back();
+    }
+
+    /**
+     * Stops (or resumes) the messages of one guardian, for every message type.
+     */
+    public function optOut(GuardianOptOutRequest $request, Guardian $guardian, SetGuardianOptOut $setOptOut): RedirectResponse
+    {
+        $setOptOut->handle($guardian, $request->optedOut());
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __($request->optedOut() ? 'guardians.opted_out' : 'guardians.opted_in', ['name' => $guardian->name]),
+        ]);
 
         return back();
     }

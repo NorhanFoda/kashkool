@@ -26,6 +26,8 @@ class MessageResource extends JsonResource
             'student_name' => $this->student_id === null ? null : $this->student->name,
             'guardian_name' => $this->guardian->name,
             'guardian_relation' => $this->guardian->relation,
+            'guardian_phone' => $this->guardian->localPhone(),
+            'created_at' => $this->created_at?->format('Y-m-d H:i'),
             'session' => $this->whenLoaded('classSession', fn (): ?array => $this->class_session_id === null ? null : [
                 'id' => $this->classSession->id,
                 'group_name' => $this->classSession->group->name,

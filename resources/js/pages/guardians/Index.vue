@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Phone, Trash2 } from '@lucide/vue';
+import { BellOff, BellRing, Phone, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { destroy, index } from '@/routes/guardians';
+import { destroy, index, optOut } from '@/routes/guardians';
 import type { Guardian, Paginated } from '@/types';
 
 const props = defineProps<{
@@ -35,6 +35,14 @@ function applyFilters(): void {
         index.url(),
         { q: search.value || undefined },
         { preserveState: true, replace: true },
+    );
+}
+
+function toggleOptOut(guardian: Guardian): void {
+    router.patch(
+        optOut.url(guardian.id),
+        { opted_out: !guardian.opted_out },
+        { preserveScroll: true },
     );
 }
 
@@ -171,7 +179,26 @@ function remove(guardian: Guardian): void {
                                 عرض الطلاب
                             </Button>
                         </td>
-                        <td class="px-4 py-3 text-end">
+                        <td class="px-4 py-3 text-end whitespace-nowrap">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                :aria-label="
+                                    guardian.opted_out
+                                        ? 'تشغيل الرسائل'
+                                        : 'إيقاف الرسائل'
+                                "
+                                data-test="toggle-opt-out"
+                                @click="toggleOptOut(guardian)"
+                            >
+                                <BellRing v-if="guardian.opted_out" />
+                                <BellOff v-else />
+                                {{
+                                    guardian.opted_out
+                                        ? 'تشغيل الرسائل'
+                                        : 'إيقاف الرسائل'
+                                }}
+                            </Button>
                             <Button
                                 variant="ghost"
                                 size="sm"

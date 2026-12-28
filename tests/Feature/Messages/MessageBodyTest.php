@@ -145,7 +145,7 @@ test('the messages page lists every message with filters', function () {
         fn (Assert $page) => $page->component('messages/Index')
             ->has('messages.data', 2)
             ->where('messages.data.0.session.group_name', 'Math')
-            ->where('filters', ['status' => 'all', 'type' => 'all']),
+            ->where('filters', ['status' => 'all', 'type' => 'all', 'q' => '', 'from' => null, 'to' => null]),
     );
 
     $this->get(route('messages.index', ['type' => 'lateness']))->assertInertia(

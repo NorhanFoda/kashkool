@@ -14,6 +14,8 @@ export type SessionMessage = {
     student_name: string | null;
     guardian_name: string;
     guardian_relation: string | null;
+    guardian_phone: string;
+    created_at: string | null;
     body: string;
     body_edited: boolean;
     can_edit_body: boolean;

@@ -114,6 +114,18 @@ function saveEdit(): void {
                         <span v-if="message.guardian_relation">
                             ({{ message.guardian_relation }})
                         </span>
+                        ·
+                        <span dir="ltr" data-test="message-phone">{{
+                            message.guardian_phone
+                        }}</span>
+                    </p>
+                    <p
+                        v-if="message.created_at"
+                        class="text-xs text-muted-foreground"
+                        dir="ltr"
+                        data-test="message-time"
+                    >
+                        {{ message.created_at }}
                     </p>
                     <p
                         v-if="showSession && message.session"

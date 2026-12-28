@@ -7,6 +7,7 @@ import {
     GraduationCap,
     LayoutGrid,
     MessageSquare,
+    ScrollText,
     Users,
     UsersRound,
     Wallet,
@@ -28,6 +29,7 @@ import { index as chargesIndex } from '@/routes/charges';
 import { index as examsIndex } from '@/routes/exams';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
+import { index as messagesIndex } from '@/routes/messages';
 import { index as overdueIndex } from '@/routes/overdue';
 import { edit as editNotifications } from '@/routes/notifications';
 import { index as sessionsIndex } from '@/routes/sessions';
@@ -74,6 +76,11 @@ const mainNavItems: NavItem[] = [
         title: 'المتأخرات',
         href: overdueIndex(),
         icon: Clock,
+    },
+    {
+        title: 'سجل الرسائل',
+        href: messagesIndex(),
+        icon: ScrollText,
     },
     {
         title: 'قوالب الرسائل',

@@ -69,6 +69,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('guardians')->name('guardians.')->controller(GuardianController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('search', 'search')->name('search');
+        Route::patch('{guardian}/opt-out', 'optOut')->name('opt-out');
         Route::delete('{guardian}', 'destroy')->name('destroy');
     });
 

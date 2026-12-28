@@ -1,15 +1,23 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import MessageList from '@/components/messages/MessageList.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { edit as editNotifications } from '@/routes/notifications';
 import { index } from '@/routes/messages';
 import type { Paginated, SessionMessage } from '@/types';
 
 const props = defineProps<{
     messages: Paginated<SessionMessage>;
-    filters: { status: string; type: string };
+    filters: {
+        status: string;
+        type: string;
+        q: string;
+        from: string | null;
+        to: string | null;
+    };
 }>();
 
 defineOptions({
@@ -23,7 +31,7 @@ const statusOptions = [
     { value: 'prepared', label: 'جاهزة' },
     { value: 'opened', label: 'اتفتح واتساب' },
     { value: 'sent_marked', label: 'اتبعتت' },
-    { value: 'skipped', label: 'اتخطت' },
+    { value: 'skipped', label: 'موقوفة' },
 ];
 
 const typeOptions = [
@@ -34,6 +42,13 @@ const typeOptions = [
     { value: 'grade', label: 'درجة' },
 ];
 
+const search = ref(props.filters.q);
+const from = ref(props.filters.from ?? '');
+const to = ref(props.filters.to ?? '');
+
+const hasSearch = () =>
+    search.value !== '' || from.value !== '' || to.value !== '';
+
 function filterUrl(change: { status?: string; type?: string }) {
     const status = change.status ?? props.filters.status;
     const type = change.type ?? props.filters.type;
@@ -42,8 +57,35 @@ function filterUrl(change: { status?: string; type?: string }) {
         query: {
             status: status === 'all' ? undefined : status,
             type: type === 'all' ? undefined : type,
+            q: props.filters.q || undefined,
+            from: props.filters.from || undefined,
+            to: props.filters.to || undefined,
         },
     });
+}
+
+function applySearch(): void {
+    router.get(
+        index.url(),
+        {
+            status:
+                props.filters.status === 'all'
+                    ? undefined
+                    : props.filters.status,
+            type: props.filters.type === 'all' ? undefined : props.filters.type,
+            q: search.value || undefined,
+            from: from.value || undefined,
+            to: to.value || undefined,
+        },
+        { preserveState: true, replace: true },
+    );
+}
+
+function clearSearch(): void {
+    search.value = '';
+    from.value = '';
+    to.value = '';
+    applySearch();
 }
 </script>
 
@@ -55,7 +97,7 @@ function filterUrl(change: { status?: string; type?: string }) {
             <Heading
                 class="mb-0"
                 title="الرسائل"
-                description="كل رسائل الغياب والتأخير وتذكيرات الدفع في مكان واحد، تقدري تفتحي واتساب أو تعدلي النص أو تعلّمي إنها اتبعتت."
+                description="سجل كل الرسايل: لمين، عن إيه، إمتى، وحالتها. ابحثي لو ولي أمر قال إن الرسالة ماوصلتوش."
             />
             <div class="flex flex-wrap justify-end gap-2">
                 <Button as-child variant="ghost">
@@ -63,6 +105,50 @@ function filterUrl(change: { status?: string; type?: string }) {
                 </Button>
             </div>
         </div>
+
+        <form
+            class="flex flex-col gap-2 sm:flex-row sm:items-end"
+            data-test="messages-search"
+            @submit.prevent="applySearch"
+        >
+            <Input
+                v-model="search"
+                type="search"
+                placeholder="ابحث باسم ولي الأمر أو الطالب أو الموبايل"
+                class="sm:max-w-sm"
+                data-test="search-input"
+            />
+            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
+                من تاريخ
+                <Input
+                    v-model="from"
+                    type="date"
+                    dir="ltr"
+                    class="w-full text-start sm:w-40"
+                    data-test="from-input"
+                />
+            </label>
+            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
+                لحد تاريخ
+                <Input
+                    v-model="to"
+                    type="date"
+                    dir="ltr"
+                    class="w-full text-start sm:w-40"
+                    data-test="to-input"
+                />
+            </label>
+            <Button type="submit" variant="secondary">بحث</Button>
+            <Button
+                v-if="hasSearch()"
+                type="button"
+                variant="ghost"
+                data-test="clear-search"
+                @click="clearSearch"
+            >
+                مسح
+            </Button>
+        </form>
 
         <div class="flex flex-col gap-2">
             <div class="flex flex-wrap gap-2">

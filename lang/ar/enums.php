@@ -34,7 +34,7 @@ return [
         'opened' => 'اتفتح واتساب',
         'sent_marked' => 'تم الإرسال',
         'failed' => 'فشلت',
-        'skipped' => 'اتخطت',
+        'skipped' => 'موقوفة',
     ],
     'fee_type' => [
         'monthly' => 'شهري',

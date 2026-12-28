@@ -17,6 +17,21 @@ class ListMessagesRequest extends FormRequest
         return [
             'status' => ['nullable', 'string'],
             'type' => ['nullable', 'string'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'q' => __('messages.attributes.search'),
+            'from' => __('messages.attributes.from'),
+            'to' => __('messages.attributes.to'),
         ];
     }
 
@@ -31,5 +46,20 @@ class ListMessagesRequest extends FormRequest
     public function type(): ?MessageType
     {
         return MessageType::tryFrom((string) $this->validated('type'));
+    }
+
+    public function search(): string
+    {
+        return trim((string) $this->validated('q'));
+    }
+
+    public function from(): ?string
+    {
+        return $this->validated('from');
+    }
+
+    public function to(): ?string
+    {
+        return $this->validated('to');
     }
 }

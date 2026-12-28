@@ -22,6 +22,9 @@ return [
         'due_date' => 'Due date',
     ],
     'attributes' => [
+        'search' => 'search',
+        'from' => 'from date',
+        'to' => 'to date',
         'absence_template' => 'Absence message',
         'lateness_template' => 'Lateness message',
         'payment_reminder_template' => 'Payment reminder message',
