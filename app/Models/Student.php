@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property StudentStatus $status
  * @property-read string|null $score The grade of one exam; set by ExamRosterQuery.
  * @property-read bool $was_absent Absent from a session of the exam's group on the exam date; set by ExamRosterQuery.
+ * @property-read array<string, mixed> $figures The monthly report figures of the student; set by MonthlyReportQuery.
+ * @property-read int|null $guardians_count Set by withCount('guardians').
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

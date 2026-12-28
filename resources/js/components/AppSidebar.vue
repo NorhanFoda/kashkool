@@ -4,6 +4,7 @@ import {
     CalendarDays,
     ClipboardList,
     Clock,
+    FileText,
     GraduationCap,
     LayoutGrid,
     MessageSquare,
@@ -31,6 +32,7 @@ import { index as groupsIndex } from '@/routes/groups';
 import { index as guardiansIndex } from '@/routes/guardians';
 import { index as messagesIndex } from '@/routes/messages';
 import { index as overdueIndex } from '@/routes/overdue';
+import { index as reportsIndex } from '@/routes/reports';
 import { edit as editNotifications } from '@/routes/notifications';
 import { index as sessionsIndex } from '@/routes/sessions';
 import { index as studentsIndex } from '@/routes/students';
@@ -76,6 +78,11 @@ const mainNavItems: NavItem[] = [
         title: 'المتأخرات',
         href: overdueIndex(),
         icon: Clock,
+    },
+    {
+        title: 'التقارير الشهرية',
+        href: reportsIndex(),
+        icon: FileText,
     },
     {
         title: 'سجل الرسائل',

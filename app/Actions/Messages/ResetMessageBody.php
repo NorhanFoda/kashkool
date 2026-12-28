@@ -7,6 +7,8 @@ use App\Models\Charge;
 use App\Models\Exam;
 use App\Models\Grade;
 use App\Models\Message;
+use App\Queries\Reports\StudentMonthFiguresQuery;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,10 +20,12 @@ class ResetMessageBody
         private readonly BuildAttendanceMessageBody $buildBody,
         private readonly BuildPaymentReminderBody $buildReminderBody,
         private readonly BuildGradeMessageBody $buildGradeBody,
+        private readonly BuildMonthlyReportBody $buildReportBody,
+        private readonly StudentMonthFiguresQuery $figures,
     ) {}
 
     /**
-     * @return bool False when the message can no longer be reset (sent, skipped or not about a session, a charge or an exam).
+     * @return bool False when the message can no longer be reset (sent, skipped or not about a session, a charge, an exam or a month).
      */
     public function handle(Message $message): bool
     {
@@ -41,6 +45,7 @@ class ResetMessageBody
             $body = match (true) {
                 $current->charge_id !== null => $this->reminderBody($current),
                 $current->exam_id !== null => $this->gradeBody($current),
+                $current->period !== null => $this->reportBody($current, $current->period),
                 default => $this->attendanceBody($current),
             };
 
@@ -72,6 +77,14 @@ class ResetMessageBody
             ->first();
 
         return $charge === null || $charge->balance() === 0 ? null : $this->buildReminderBody->handle($charge, $message->organization);
+    }
+
+    private function reportBody(Message $message, CarbonInterface $period): string
+    {
+        $studentId = (int) $message->student_id;
+        $figures = ($this->figures)([$studentId], $period);
+
+        return $this->buildReportBody->handle($message->student, $period, $figures[$studentId], $message->organization);
     }
 
     private function gradeBody(Message $message): ?string

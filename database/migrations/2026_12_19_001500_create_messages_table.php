@@ -19,6 +19,8 @@ return new class extends Migration
             $table->foreignId('charge_id')->nullable()->constrained('charges')->nullOnDelete();
             // The exam a grade message is about (empty for other types).
             $table->foreignId('exam_id')->nullable()->constrained('exams')->nullOnDelete();
+            // The first day of the month a monthly report is about (empty for other types).
+            $table->date('period')->nullable();
             $table->string('type', 30);
             $table->text('body');
             // True once the teacher rewrote this one message, so re-preparing never overwrites it.
@@ -40,6 +42,8 @@ return new class extends Migration
             $table->index(['organization_id', 'charge_id']);
             // One grade message per exam, student and guardian (NULLs of other types never clash).
             $table->unique(['organization_id', 'exam_id', 'student_id', 'guardian_id', 'type'], 'messages_grade_unique');
+            // One monthly report per month, student and guardian (NULLs of other types never clash).
+            $table->unique(['organization_id', 'period', 'student_id', 'guardian_id', 'type'], 'messages_report_unique');
         });
     }
 

@@ -14,6 +14,8 @@ use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OverdueController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportMessageController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SessionMessageController;
 use App\Http\Controllers\StudentController;
@@ -96,6 +98,13 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('{message}', 'update')->name('update');
         Route::patch('{message}/body', 'updateBody')->name('body.update');
         Route::delete('{message}/body', 'resetBody')->name('body.destroy');
+    });
+
+    // Monthly reports per student and the messages prepared from them.
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::post('messages', [ReportMessageController::class, 'store'])->name('messages.store');
+        Route::post('students/{student}/messages', [ReportMessageController::class, 'storeForStudent'])->name('students.messages.store');
     });
 
     // Fees: charges, payments, receipts, overdue list and payment reminders.

@@ -40,6 +40,7 @@ const typeOptions = [
     { value: 'lateness', label: 'تأخير' },
     { value: 'payment_reminder', label: 'تذكير دفع' },
     { value: 'grade', label: 'درجة' },
+    { value: 'monthly_report', label: 'تقرير شهري' },
 ];
 
 const search = ref(props.filters.q);

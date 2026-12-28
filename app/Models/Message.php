@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\BelongsToOrganization;
 use App\Enums\MessageStatus;
 use App\Enums\MessageType;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $class_session_id The session an absence or lateness message is about.
  * @property int|null $charge_id The charge a payment reminder is about.
  * @property int|null $exam_id The exam a grade message is about.
+ * @property CarbonInterface|null $period The first day of the month a monthly report is about.
  * @property MessageType $type
  * @property string $body
  * @property bool $body_edited The teacher rewrote this message by hand.
@@ -29,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'exam_id', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
+#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'exam_id', 'period', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
     use BelongsToOrganization;
@@ -65,6 +67,7 @@ class Message extends Model
             'type' => MessageType::class,
             'status' => MessageStatus::class,
             'body_edited' => 'boolean',
+            'period' => 'date',
             'scheduled_for' => 'datetime',
             'sent_at' => 'datetime',
         ];

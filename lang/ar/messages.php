@@ -11,6 +11,10 @@ return [
     // Only that student's grade: no ranking and no comparison with other students.
     'grade' => "السلام عليكم ورحمة الله،\nنتيجة {student} في امتحان {exam} ({group}) بتاريخ {date}: {score} من {max}.\nربنا يوفقه.\n{center}",
 
+    // The monthly report of one student: only that student's own figures, no ranking and no comparison.
+    // {grades} is one line per exam; {present}, {late} and {absent} count the sessions of the month.
+    'monthly_report' => "السلام عليكم ورحمة الله،\nتقرير {student} عن شهر {month}:\nالحضور: {present} حصة حضور، {late} تأخير، {absent} غياب.\nالمدفوع في الشهر: {paid} جنيه، والمتبقي: {balance} جنيه.\nالدرجات:\n{grades}\nشاكرين لحضرتك.\n{center}",
+
     'prepared' => '{0} مفيش رسائل جديدة للتجهيز.|{1} تم تجهيز رسالة واحدة.|[2,*] تم تجهيز :count رسائل.',
     'not_updated' => 'مينفعش تتغير حالة الرسالة دي.',
     'opted_out' => 'ولي الأمر ده طلب إيقاف الرسائل، فالرسالة موقوفة ومش هتتبعت.',
@@ -26,6 +30,8 @@ return [
     ],
     'attributes' => [
         'search' => 'البحث',
+        'month' => 'الشهر',
+        'group' => 'المجموعة',
         'from' => 'تاريخ البداية',
         'to' => 'تاريخ النهاية',
         'absence_template' => 'نص رسالة الغياب',

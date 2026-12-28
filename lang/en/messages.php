@@ -8,6 +8,8 @@ return [
 
     'grade' => "{student} scored {score} out of {max} in the {exam} exam ({group}) on {date}.\n{center}",
 
+    'monthly_report' => "Report of {student} for {month}:\nSessions: {present} present, {late} late, {absent} absent.\nPaid this month: {paid} EGP, still owed: {balance} EGP.\nGrades:\n{grades}\n{center}",
+
     'prepared' => '{0} No new messages to prepare.|{1} One message prepared.|[2,*] :count messages prepared.',
     'not_updated' => 'The status of this message cannot be changed.',
     'opted_out' => 'This guardian asked to stop messages, so the message was skipped and will not be sent.',
@@ -23,6 +25,8 @@ return [
     ],
     'attributes' => [
         'search' => 'search',
+        'month' => 'month',
+        'group' => 'group',
         'from' => 'from date',
         'to' => 'to date',
         'absence_template' => 'Absence message',
