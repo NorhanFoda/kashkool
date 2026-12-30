@@ -10,6 +10,7 @@ import {
     MessageSquare,
     ScrollText,
     Users,
+    ReceiptText,
     ShieldCheck,
     UserCog,
     UsersRound,
@@ -30,6 +31,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { index as plansIndex } from '@/routes/admin/plans';
 import { index as chargesIndex } from '@/routes/charges';
 import { index as examsIndex } from '@/routes/exams';
 import { index as groupsIndex } from '@/routes/groups';
@@ -116,6 +118,11 @@ const adminNavItems: NavItem[] = [
         title: 'إدارة المنصة',
         href: adminIndex(),
         icon: ShieldCheck,
+    },
+    {
+        title: 'الباقات',
+        href: plansIndex(),
+        icon: ReceiptText,
     },
 ];
 

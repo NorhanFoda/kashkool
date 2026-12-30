@@ -11,6 +11,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // The starter plan is product data, so it is seeded everywhere.
+        $this->call(PlanSeeder::class);
+
         // These accounts have well-known passwords, so they must never exist in production.
         if (app()->isProduction()) {
             return;

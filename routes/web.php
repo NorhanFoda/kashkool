@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeReminderController;
@@ -29,6 +30,7 @@ Route::inertia('/', 'Welcome')->name('home');
 // The platform administration: only the super admin (the owner of the product) enters.
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('index');
+    Route::resource('plans', PlanController::class)->except('show');
 });
 
 Route::middleware(['auth', 'tenant'])->group(function () {

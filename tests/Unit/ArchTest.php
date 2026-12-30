@@ -106,13 +106,14 @@ arch('global scopes implement the Scope contract')
     ->expect('App\Models\Scopes\Global')
     ->toImplement(Scope::class);
 
-// Organization is the tenant itself and User is not a scoped tenant row, so both are exempt.
+// Organization is the tenant itself, User is not a scoped tenant row and Plan is global product data, so all are exempt.
 arch('every tenant model is isolated by organization')
     ->expect('App\Models')
     ->toUseTrait(BelongsToOrganization::class)
     ->ignoring([
         'App\Models\Organization',
         'App\Models\User',
+        'App\Models\Plan',
         'App\Models\Scopes',
     ]);
 

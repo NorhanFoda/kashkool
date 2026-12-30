@@ -5,6 +5,7 @@ export * from './groups';
 export * from './messages';
 export * from './navigation';
 export * from './payments';
+export * from './plans';
 export * from './reports';
 export * from './sessions';
 export * from './students';
