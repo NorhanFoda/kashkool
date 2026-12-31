@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    Building2,
     CalendarDays,
     ClipboardList,
     Clock,
@@ -31,6 +32,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { index as organizationsIndex } from '@/routes/admin/organizations';
 import { index as plansIndex } from '@/routes/admin/plans';
 import { index as chargesIndex } from '@/routes/charges';
 import { index as examsIndex } from '@/routes/exams';
@@ -118,6 +120,11 @@ const adminNavItems: NavItem[] = [
         title: 'إدارة المنصة',
         href: adminIndex(),
         icon: ShieldCheck,
+    },
+    {
+        title: 'المراكز',
+        href: organizationsIndex(),
+        icon: Building2,
     },
     {
         title: 'الباقات',

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use App\Concerns\HasFilter;
 use App\Enums\StudentStatus;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -31,7 +32,21 @@ use Illuminate\Support\Carbon;
 class Student extends Model
 {
     /** @use HasFactory<StudentFactory> */
-    use BelongsToOrganization, HasFactory;
+    use BelongsToOrganization, HasFactory, HasFilter;
+
+    /**
+     * The filters of the students list; each name is a scope below.
+     *
+     * @var list<string>
+     */
+    protected array $filters = ['search', 'status'];
+
+    /**
+     * The columns of the search filter: the student's name and the guardians' names and phones.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['name', 'guardians.name', 'guardians.phone'];
 
     /**
      * @return array<string, string>
@@ -41,6 +56,21 @@ class Student extends Model
         return [
             'status' => StudentStatus::class,
         ];
+    }
+
+    /**
+     * Students with this status; any other value (such as "all") leaves the list unfiltered.
+     *
+     * @param  Builder<Student>  $query
+     */
+    #[Scope]
+    protected function filterStatus(Builder $query, StudentStatus|string $status): void
+    {
+        $status = $status instanceof StudentStatus ? $status : StudentStatus::tryFrom($status);
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
     }
 
     /**

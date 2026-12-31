@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class SuperAdminSeeder extends Seeder
 {
-    public const EMAIL = 'admin@kashkool.test';
+    public const EMAIL = 'superadmin@kashkool.test';
 
     public function run(): void
     {

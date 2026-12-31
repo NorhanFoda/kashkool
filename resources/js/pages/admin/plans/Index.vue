@@ -34,9 +34,15 @@ function limit(value: number | null): string {
 
     <div class="flex flex-col gap-6 p-4">
         <div class="flex items-center justify-between gap-3">
-            <Heading class="mb-0" title="الباقات" description="الباقات اللي بتبيعها للمراكز." />
+            <Heading
+                class="mb-0"
+                title="الباقات"
+                description="الباقات اللي بتبيعها للمراكز."
+            />
             <Button as-child data-test="new-plan">
-                <Link :href="create()"><Plus class="h-4 w-4" /> باقة جديدة</Link>
+                <Link :href="create()"
+                    ><Plus class="h-4 w-4" /> باقة جديدة</Link
+                >
             </Button>
         </div>
 
@@ -51,20 +57,31 @@ function limit(value: number | null): string {
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-medium">{{ plan.name }}</span>
                         <Badge v-if="plan.is_default">افتراضية</Badge>
-                        <Badge v-if="!plan.is_active" variant="outline">متوقفة</Badge>
+                        <Badge v-if="!plan.is_active" variant="outline"
+                            >متوقفة</Badge
+                        >
                     </div>
                     <span class="text-sm text-muted-foreground">
-                        {{ formatMoney(plan.price) }} في الشهر · تجربة {{ plan.trial_days }} يوم
+                        {{ formatMoney(plan.price) }} في الشهر · تجربة
+                        {{ plan.trial_days }} يوم
                     </span>
                     <span class="text-sm text-muted-foreground">
-                        طلاب: {{ limit(plan.student_limit) }} · مجموعات: {{ limit(plan.group_limit) }}
+                        طلاب: {{ limit(plan.student_limit) }} · مجموعات:
+                        {{ limit(plan.group_limit) }}
                     </span>
                 </div>
                 <div class="flex items-center gap-1">
                     <Button size="icon" variant="ghost" as-child>
-                        <Link :href="edit({ plan: plan.id })"><Pencil class="h-4 w-4" /></Link>
+                        <Link :href="edit({ plan: plan.id })"
+                            ><Pencil class="h-4 w-4"
+                        /></Link>
                     </Button>
-                    <Button size="icon" variant="ghost" data-test="delete-plan" @click="remove(plan)">
+                    <Button
+                        size="icon"
+                        variant="ghost"
+                        data-test="delete-plan"
+                        @click="remove(plan)"
+                    >
                         <Trash2 class="h-4 w-4" />
                     </Button>
                 </div>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Concerns\BelongsToOrganization;
+use App\Concerns\HasFilter;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -19,6 +20,8 @@ use Symfony\Component\Finder\Finder;
 | Query       -> one read use case for a screen, final and invokable.
 | Resource    -> shapes the response.
 | Model       -> relations, casts, scopes; knows nothing about the layers above it.
+| Filters     -> a model that filters lists uses HasFilter, names its filters in $filters and writes one scope
+|                called filter<Name> per name (shared ones in a trait). Queries call ->filter($filters); no ad hoc ->when() filters.
 |
 | A new kind of file (Policies, Jobs, ...) gets its rule added here in the same task.
 |
@@ -117,6 +120,10 @@ arch('every tenant model is isolated by organization')
         'App\Models\Scopes',
     ]);
 
+arch('only models use the filter trait')
+    ->expect(HasFilter::class)
+    ->toOnlyBeUsedIn('App\Models');
+
 arch('enums stay free of models and the layers above')
     ->expect('App\Enums')
     ->toBeEnums()
@@ -189,6 +196,58 @@ test('configuration is read only inside the config folder', function () {
     foreach ($files as $file) {
         if (preg_match('/\benv\(/', (string) file_get_contents($file->getPathname())) === 1) {
             $offenders[] = $file->getRelativePathname();
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+dataset('filterable models', function (): array {
+    $datasets = [];
+
+    foreach ((new Finder)->files()->name('*.php')->in(dirname(__DIR__, 2).'/app/Models')->depth(0) as $file) {
+        $class = 'App\\Models\\'.$file->getBasename('.php');
+
+        if (in_array(HasFilter::class, class_uses_recursive($class), true)) {
+            $datasets[$class] = [$class];
+        }
+    }
+
+    return $datasets;
+});
+
+test('every filter a model lists has a filter scope on that model', function (string $class) {
+    $model = new $class;
+
+    $withoutScope = array_values(array_filter(
+        $class::allowedFilters(),
+        fn (string $filter): bool => ! $model->hasNamedScope($class::filterScopeName($filter)),
+    ));
+
+    expect($class::allowedFilters())->not->toBe([])
+        ->and($withoutScope)->toBe([]);
+})->with('filterable models');
+
+test('a model with the search filter declares the columns to search', function (string $class) {
+    if (in_array('search', $class::allowedFilters(), true)) {
+        expect($class::searchableColumns())->not->toBe([]);
+    } else {
+        expect(true)->toBeTrue();
+    }
+})->with('filterable models');
+
+test('queries do not build their own text search, filters live in the model', function () {
+    // Legacy searches written before HasFilter. Move each into its model's scopes when that model is converted,
+    // then remove it from this list.
+    $legacy = ['Admin/ListOrganizationsQuery.php', 'Guardians/ListGuardiansQuery.php'];
+
+    $offenders = [];
+
+    foreach ((new Finder)->files()->name('*.php')->in(dirname(__DIR__, 2).'/app/Queries') as $file) {
+        $relative = str_replace('\\', '/', $file->getRelativePathname());
+
+        if (str_contains((string) file_get_contents($file->getPathname()), 'addcslashes(') && ! in_array($relative, $legacy, true)) {
+            $offenders[] = $relative;
         }
     }
 

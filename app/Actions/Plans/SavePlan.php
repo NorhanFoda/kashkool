@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class SavePlan
 {
     /**
-     * @param  array<string, mixed>  $data The validated plan fields (name, description, price in pounds, trial_days, limits, flags, sort_order).
+     * @param  array<string, mixed>  $data  The validated plan fields (name, description, price in pounds, trial_days, limits, flags, sort_order).
      */
     public function handle(array $data, ?Plan $plan = null): Plan
     {

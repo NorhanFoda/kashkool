@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\Organization;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\SuperAdminSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -29,7 +30,7 @@ test('the seeder creates a demo center with an owner, an assistant and groups wi
 test('the seeder creates a super admin without an organization', function () {
     $this->seed();
 
-    $admin = User::query()->where('email', 'admin@kashkool.test')->sole();
+    $admin = User::query()->where('email', SuperAdminSeeder::EMAIL)->sole();
 
     expect($admin->role)->toBe(UserRole::SUPER_ADMIN)
         ->and($admin->organization_id)->toBeNull()

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
@@ -31,6 +32,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('index');
     Route::resource('plans', PlanController::class)->except('show');
+    Route::resource('organizations', OrganizationController::class)->only(['index', 'show']);
 });
 
 Route::middleware(['auth', 'tenant'])->group(function () {

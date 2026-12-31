@@ -25,6 +25,10 @@ defineOptions({
             description="تغيير السعر مبيأثرش على الاشتراكات الحالية."
         />
 
-        <PlanForm :key="props.plan.id" :plan="plan" submit-label="حفظ التعديلات" />
+        <PlanForm
+            :key="props.plan.id"
+            :plan="plan"
+            submit-label="حفظ التعديلات"
+        />
     </div>
 </template>

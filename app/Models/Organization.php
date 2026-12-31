@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\MessageType;
 use App\Enums\OrganizationType;
+use App\Enums\UserRole;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,6 +24,9 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $settings Notification toggles and reminder intervals.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $groups_count Set by the organizations queries (withCount).
+ * @property-read int|null $students_count Set by the organizations queries (withCount).
+ * @property-read int|null $assistants_count Set by the organizations queries (withCount).
  */
 #[Fillable(['name', 'type', 'phone', 'plan', 'settings'])]
 class Organization extends Model
@@ -104,6 +109,16 @@ class Organization extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * The owner of the center (the account that signed it up).
+     *
+     * @return HasOne<User, $this>
+     */
+    public function owner(): HasOne
+    {
+        return $this->hasOne(User::class)->where('role', UserRole::OWNER);
     }
 
     /**

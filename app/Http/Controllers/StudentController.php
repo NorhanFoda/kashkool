@@ -24,7 +24,7 @@ class StudentController extends Controller
         $filter = $request->string('status', StudentStatus::ACTIVE->value)->toString();
 
         return Inertia::render('students/Index', [
-            'students' => StudentResource::collection($listStudents($search, StudentStatus::tryFrom($filter)))
+            'students' => StudentResource::collection($listStudents(['search' => $search, 'status' => $filter]))
                 ->response()
                 ->getData(true),
             'filters' => ['q' => $search, 'status' => $filter],

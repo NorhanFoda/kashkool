@@ -19,7 +19,9 @@ const form = useForm({
     description: props.plan?.description ?? '',
     price: props.plan ? String(props.plan.price) : '',
     trial_days: String(props.plan?.trial_days ?? 14),
-    student_limit: props.plan?.student_limit ? String(props.plan.student_limit) : '',
+    student_limit: props.plan?.student_limit
+        ? String(props.plan.student_limit)
+        : '',
     group_limit: props.plan?.group_limit ? String(props.plan.group_limit) : '',
     is_active: props.plan?.is_active ?? true,
     is_default: props.plan?.is_default ?? false,
@@ -38,7 +40,11 @@ function submit(): void {
 </script>
 
 <template>
-    <form class="flex flex-col gap-5" data-test="plan-form" @submit.prevent="submit">
+    <form
+        class="flex flex-col gap-5"
+        data-test="plan-form"
+        @submit.prevent="submit"
+    >
         <div class="grid gap-2">
             <Label for="name" required>اسم الباقة</Label>
             <Input id="name" v-model="form.name" />
@@ -54,27 +60,60 @@ function submit(): void {
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
                 <Label for="price" required>السعر الشهري (جنيه)</Label>
-                <Input id="price" v-model="form.price" type="number" step="0.01" min="0" dir="ltr" />
+                <Input
+                    id="price"
+                    v-model="form.price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    dir="ltr"
+                />
                 <InputError :message="form.errors.price" />
             </div>
             <div class="grid gap-2">
                 <Label for="trial_days" required>أيام التجربة</Label>
-                <Input id="trial_days" v-model="form.trial_days" type="number" min="0" dir="ltr" />
+                <Input
+                    id="trial_days"
+                    v-model="form.trial_days"
+                    type="number"
+                    min="0"
+                    dir="ltr"
+                />
                 <InputError :message="form.errors.trial_days" />
             </div>
             <div class="grid gap-2">
                 <Label for="student_limit">حد الطلاب</Label>
-                <Input id="student_limit" v-model="form.student_limit" type="number" min="1" dir="ltr" placeholder="من غير حد" />
+                <Input
+                    id="student_limit"
+                    v-model="form.student_limit"
+                    type="number"
+                    min="1"
+                    dir="ltr"
+                    placeholder="من غير حد"
+                />
                 <InputError :message="form.errors.student_limit" />
             </div>
             <div class="grid gap-2">
                 <Label for="group_limit">حد المجموعات</Label>
-                <Input id="group_limit" v-model="form.group_limit" type="number" min="1" dir="ltr" placeholder="من غير حد" />
+                <Input
+                    id="group_limit"
+                    v-model="form.group_limit"
+                    type="number"
+                    min="1"
+                    dir="ltr"
+                    placeholder="من غير حد"
+                />
                 <InputError :message="form.errors.group_limit" />
             </div>
             <div class="grid gap-2">
                 <Label for="sort_order" required>الترتيب</Label>
-                <Input id="sort_order" v-model="form.sort_order" type="number" min="0" dir="ltr" />
+                <Input
+                    id="sort_order"
+                    v-model="form.sort_order"
+                    type="number"
+                    min="0"
+                    dir="ltr"
+                />
                 <InputError :message="form.errors.sort_order" />
             </div>
         </div>
@@ -92,11 +131,19 @@ function submit(): void {
         <InputError :message="form.errors.is_default" />
 
         <div class="flex gap-2">
-            <Button type="submit" :disabled="form.processing" data-test="save-plan">
+            <Button
+                type="submit"
+                :disabled="form.processing"
+                data-test="save-plan"
+            >
                 <Spinner v-if="form.processing" />
                 {{ submitLabel }}
             </Button>
-            <Button type="button" variant="outline" @click="router.visit(index())">
+            <Button
+                type="button"
+                variant="outline"
+                @click="router.visit(index())"
+            >
                 رجوع
             </Button>
         </div>
