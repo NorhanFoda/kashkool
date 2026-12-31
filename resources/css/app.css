@@ -164,3 +164,33 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Toasts: solid, expressive colors for each type. */
+body [data-sonner-toast][data-type='success'] {
+    background: oklch(0.52 0.15 150);
+    color: oklch(1 0 0);
+    border-color: oklch(0.42 0.14 150);
+}
+
+body [data-sonner-toast][data-type='error'] {
+    background: oklch(0.55 0.22 27);
+    color: oklch(1 0 0);
+    border-color: oklch(0.45 0.2 27);
+}
+
+body [data-sonner-toast][data-type='warning'] {
+    background: oklch(0.8 0.16 80);
+    color: oklch(0.25 0.06 70);
+    border-color: oklch(0.65 0.15 75);
+}
+
+body [data-sonner-toast][data-type='info'] {
+    background: oklch(0.55 0.17 250);
+    color: oklch(1 0 0);
+    border-color: oklch(0.45 0.16 250);
+}
+
+body [data-sonner-toast][data-type] [data-description] {
+    color: inherit;
+    opacity: 0.9;
+}

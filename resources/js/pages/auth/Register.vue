@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import RequiredMark from '@/components/RequiredMark.vue';
@@ -10,11 +11,28 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import type { Plan } from '@/types';
+import { formatMoney } from '@/lib/money';
 
-defineProps<{
+const props = defineProps<{
     passwordRules: string;
     organizationTypes: { value: string; label: string }[];
+    plans: Plan[];
 }>();
+
+// The default plan comes first and is preselected.
+const orderedPlans = computed(() =>
+    [...props.plans].sort(
+        (a, b) => Number(b.is_default) - Number(a.is_default),
+    ),
+);
+const selectedPlanId = computed(() => orderedPlans.value[0]?.id);
+
+function students(plan: Plan): string {
+    return plan.student_limit === null
+        ? 'طلاب من غير حد'
+        : `حتى ${plan.student_limit} طالب`;
+}
 
 defineOptions({
     layout: {
@@ -154,10 +172,58 @@ defineOptions({
                 <InputError :message="errors.password_confirmation" />
             </div>
 
+            <fieldset
+                v-if="orderedPlans.length > 0"
+                class="grid gap-2"
+                data-test="plan-picker"
+            >
+                <legend class="text-sm leading-none font-medium">
+                    الباقة <RequiredMark />
+                </legend>
+                <label
+                    v-for="plan in orderedPlans"
+                    :key="plan.id"
+                    class="cursor-pointer"
+                    data-test="plan-option"
+                >
+                    <input
+                        type="radio"
+                        name="plan_id"
+                        :value="plan.id"
+                        :checked="plan.id === selectedPlanId"
+                        :tabindex="8"
+                        class="peer sr-only"
+                    />
+                    <span
+                        class="flex flex-col gap-1 rounded-md border border-input p-3 text-sm transition-colors peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
+                    >
+                        <span class="flex items-center justify-between gap-2">
+                            <span class="font-medium">{{ plan.name }}</span>
+                            <span class="font-medium"
+                                >{{ formatMoney(plan.price) }} / شهر</span
+                            >
+                        </span>
+                        <span class="text-muted-foreground">
+                            {{ students(plan) }}
+                            <template v-if="plan.group_limit !== null">
+                                · حتى {{ plan.group_limit }} مجموعة</template
+                            >
+                            · تجربة مجانية {{ plan.trial_days }} يوم
+                        </span>
+                        <span
+                            v-if="plan.description"
+                            class="text-muted-foreground"
+                            >{{ plan.description }}</span
+                        >
+                    </span>
+                </label>
+                <InputError :message="errors.plan_id" />
+            </fieldset>
+
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                tabindex="8"
+                tabindex="9"
                 :disabled="processing"
                 data-test="register-user-button"
             >
@@ -171,7 +237,7 @@ defineOptions({
             <TextLink
                 :href="login()"
                 class="underline underline-offset-4"
-                :tabindex="9"
+                :tabindex="10"
                 >تسجيل الدخول</TextLink
             >
         </div>

@@ -94,7 +94,7 @@ test('collected counts only this month payments, without discounts', function ()
 });
 
 test('collected does not include another center', function () {
-    $other = Organization::factory()->create();
+    $other = Organization::factory()->withTrial(3650)->create();
     $mine = dashboardTestCharge(dashboardTestStudent(), 10000, 5);
     dashboardTestPay($mine, 10000, now()->toDateTimeString());
 

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Subscriptions\StartTrial;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\OrganizationType;
@@ -17,8 +18,10 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
 
+    public function __construct(private readonly StartTrial $startTrial) {}
+
     /**
-     * Validate the registration data, then create the organization and its owner together.
+     * Validate the registration data, then create the organization, its owner and its trial on the chosen plan together.
      *
      * @param  array<string, string>  $input
      */
@@ -27,6 +30,7 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             'organization_name' => ['required', 'string', 'max:255'],
             'organization_type' => ['required', Rule::enum(OrganizationType::class)],
+            'plan_id' => ['nullable', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
             ...$this->profileRules(),
             'phone' => ['required', 'string', 'regex:/^01[0125]\d{8}$/'],
             'password' => $this->passwordRules(),
@@ -49,6 +53,8 @@ class CreateNewUser implements CreatesNewUsers
             $owner->organization()->associate($organization);
             $owner->role = UserRole::OWNER;
             $owner->save();
+
+            $this->startTrial->handle($organization, isset($input['plan_id']) ? (int) $input['plan_id'] : null);
 
             return $owner;
         });

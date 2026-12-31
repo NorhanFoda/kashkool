@@ -14,6 +14,7 @@ return [
     'suspended' => 'تم إيقاف حساب المركز.',
     'resumed' => 'تم رفع الإيقاف عن المركز.',
     'not_suspended' => 'المركز مش موقوف.',
+    'whatsapp_text' => 'أنا صاحب ":center" وعايز أشترك في كشكول.',
     'invalid_plan' => 'اختار باقة مفعّلة.',
     'attributes' => [
         'plan' => 'الباقة',

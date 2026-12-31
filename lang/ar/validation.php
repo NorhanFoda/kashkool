@@ -114,6 +114,7 @@ return [
     'attributes' => [
         'organization_name' => 'اسم المركز',
         'organization_type' => 'نوع الحساب',
+        'plan_id' => 'الباقة',
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',
         'phone' => 'رقم الموبايل',

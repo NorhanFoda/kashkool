@@ -131,7 +131,7 @@ test('the owner dashboard still shows the money', function () {
 });
 
 test('a stranger center keeps its own team', function () {
-    $other = User::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $other = User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]);
     $this->actingAs($other);
 
     $this->get(route('team.index'))->assertInertia(fn (Assert $page) => $page->has('members', 1));

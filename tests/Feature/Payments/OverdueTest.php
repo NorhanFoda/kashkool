@@ -130,7 +130,7 @@ test('the list can be narrowed to one group', function () {
 
 test('another center never sees these charges', function () {
     overdueTestCharge(-3);
-    $other = User::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $other = User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]);
     $this->actingAs($other);
 
     $this->get(route('overdue.index'))
@@ -208,7 +208,7 @@ test('a reminder shows up on the messages page and its text can be reset', funct
 
 test('another center cannot send a reminder for this charge', function () {
     $charge = overdueTestCharge(-4);
-    $other = User::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $other = User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]);
     $this->actingAs($other);
 
     $this->post(route('charges.reminders.store', $charge))->assertNotFound();

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\Subscriptions\CenterAccessResource;
+use App\Queries\Subscriptions\CenterAccessQuery;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -15,6 +17,8 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(private readonly CenterAccessQuery $centerAccess) {}
 
     /**
      * Determines the current asset version.
@@ -41,7 +45,27 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'subscription' => fn (): ?array => $this->subscription($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Where the center stands (the trial banner reads it). Empty for guests and the super admin. Reuses the
+     * result the lock middleware already computed for this request.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function subscription(Request $request): ?array
+    {
+        $organization = $request->user()?->organization;
+
+        if ($organization === null) {
+            return null;
+        }
+
+        $access = $request->attributes->get(EnsureCenterIsOpen::ATTRIBUTE) ?? ($this->centerAccess)($organization);
+
+        return (new CenterAccessResource($access))->resolve($request);
     }
 }

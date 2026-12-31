@@ -26,8 +26,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
 
-    Route::get('settings/notifications', [NotificationSettingsController::class, 'edit'])->name('notifications.edit');
-    Route::patch('settings/notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
+    Route::middleware('subscribed')->group(function () {
+        Route::get('settings/notifications', [NotificationSettingsController::class, 'edit'])->name('notifications.edit');
+        Route::patch('settings/notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
+    });
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

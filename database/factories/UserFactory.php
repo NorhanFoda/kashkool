@@ -27,7 +27,8 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'organization_id' => Organization::factory(),
+            // A long trial, so tests that travel in time never meet a lock they did not ask for.
+            'organization_id' => Organization::factory()->withTrial(3650),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

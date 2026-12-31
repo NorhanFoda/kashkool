@@ -14,6 +14,7 @@ return [
     'suspended' => 'The center\'s account was suspended.',
     'resumed' => 'The suspension was lifted.',
     'not_suspended' => 'The center is not suspended.',
+    'whatsapp_text' => 'I own ":center" and I want to subscribe to Kashkool.',
     'invalid_plan' => 'Choose an active plan.',
     'attributes' => [
         'plan' => 'plan',

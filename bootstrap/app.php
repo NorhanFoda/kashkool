@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCenterIsOpen;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTenantUser;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'owner' => EnsureOwner::class,
+            'subscribed' => EnsureCenterIsOpen::class,
             'super_admin' => EnsureSuperAdmin::class,
             'tenant' => EnsureTenantUser::class,
         ]);

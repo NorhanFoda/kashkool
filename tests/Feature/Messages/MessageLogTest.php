@@ -155,7 +155,7 @@ test('a date that is not a date is refused', function (string $field) {
 test('the log never shows another center', function () {
     logTestMessage('Mine', 'Ali', '01011111111');
 
-    $this->actingAs(User::factory()->create(['organization_id' => Organization::factory()->create()->id]));
+    $this->actingAs(User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]));
 
     expect(logTestStudents())->toBe([])->and(logTestStudents(['q' => 'Mine']))->toBe([]);
 });

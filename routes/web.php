@@ -26,6 +26,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SessionMessageController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentEnrollmentController;
+use App\Http\Controllers\SubscriptionLockedController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,7 +47,10 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::patch('subscriptions/{subscription}/restore', [SubscriptionController::class, 'restore'])->name('subscriptions.restore');
 });
 
-Route::middleware(['auth', 'tenant'])->group(function () {
+// The lock screen: the only center screen that stays open when the account is locked.
+Route::middleware(['auth', 'tenant'])->get('subscription/locked', SubscriptionLockedController::class)->name('subscription.locked');
+
+Route::middleware(['auth', 'tenant', 'subscribed'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Groups, and the sessions added to or changed inside one group.

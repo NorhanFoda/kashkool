@@ -129,7 +129,7 @@ test('receipt numbers run one after the other', function () {
 test('every center numbers its own receipts and keeps them unique', function () {
     paymentsTestPay($this->charge, ['amount' => '100']);
 
-    $other = User::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $other = User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]);
     $this->actingAs($other);
     $otherCharge = paymentsTestCharge($other->organization_id);
 
@@ -163,7 +163,7 @@ test('another center can neither pay nor see a charge or receipt', function () {
     paymentsTestPay($this->charge, ['amount' => '100']);
     $payment = Payment::query()->sole();
 
-    $other = User::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $other = User::factory()->create(['organization_id' => Organization::factory()->withTrial(3650)->create()->id]);
     $this->actingAs($other);
 
     paymentsTestPay($this->charge)->assertNotFound();
