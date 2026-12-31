@@ -12,4 +12,6 @@ export type NavItem = {
     icon?: LucideIcon;
     isActive?: boolean;
     ownerOnly?: boolean;
+    /** A counter shown beside the title, hidden when 0. */
+    badge?: number;
 };

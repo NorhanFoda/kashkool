@@ -10,6 +10,11 @@ return [
         'assistant' => 'Assistant',
         'super_admin' => 'Platform admin',
     ],
+    'admin_notification_type' => [
+        'trial_started' => 'New trial',
+        'trial_ended' => 'Trial ended',
+        'center_deleted' => 'Center deleted',
+    ],
     'subscription_status' => [
         'trial' => 'Trial',
         'active' => 'Active',

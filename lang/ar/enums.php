@@ -10,6 +10,11 @@ return [
         'assistant' => 'مساعد',
         'super_admin' => 'مدير المنصة',
     ],
+    'admin_notification_type' => [
+        'trial_started' => 'تجربة جديدة',
+        'trial_ended' => 'انتهاء تجربة',
+        'center_deleted' => 'مسح مركز',
+    ],
     'subscription_status' => [
         'trial' => 'تجربة',
         'active' => 'مفعّل',

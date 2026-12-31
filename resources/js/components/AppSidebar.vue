@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    Bell,
     Building2,
     CalendarDays,
     ClipboardList,
@@ -33,6 +34,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { index as notificationsIndex } from '@/routes/admin/notifications';
 import { index as organizationsIndex } from '@/routes/admin/organizations';
 import { index as plansIndex } from '@/routes/admin/plans';
 import { index as subscriptionsIndex } from '@/routes/admin/subscriptions';
@@ -117,7 +119,7 @@ const mainNavItems: NavItem[] = [
 
 // An assistant never sees the owner's screens (monthly reports, message texts, team).
 const page = usePage();
-const adminNavItems: NavItem[] = [
+const adminNavItems = computed<NavItem[]>(() => [
     {
         title: 'إدارة المنصة',
         href: adminIndex(),
@@ -138,14 +140,20 @@ const adminNavItems: NavItem[] = [
         href: subscriptionsIndex(),
         icon: CreditCard,
     },
-];
+    {
+        title: 'الإشعارات',
+        href: notificationsIndex(),
+        icon: Bell,
+        badge: page.props.adminNotifications?.unread ?? 0,
+    },
+]);
 
 // The super admin has no center: only the platform screens. Assistants miss the owner's screens.
 const navItems = computed(() => {
     const role = page.props.auth.user.role;
 
     if (role === 'super_admin') {
-        return adminNavItems;
+        return adminNavItems.value;
     }
 
     return mainNavItems.filter((item) => !item.ownerOnly || role === 'owner');

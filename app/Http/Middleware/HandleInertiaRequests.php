@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Resources\Subscriptions\CenterAccessResource;
+use App\Queries\Notifications\UnreadNotificationsCountQuery;
 use App\Queries\Subscriptions\CenterAccessQuery;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -18,7 +19,10 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
-    public function __construct(private readonly CenterAccessQuery $centerAccess) {}
+    public function __construct(
+        private readonly CenterAccessQuery $centerAccess,
+        private readonly UnreadNotificationsCountQuery $unreadNotifications,
+    ) {}
 
     /**
      * Determines the current asset version.
@@ -46,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'subscription' => fn (): ?array => $this->subscription($request),
+            'adminNotifications' => fn (): ?array => $request->user()?->isSuperAdmin() ? ['unread' => ($this->unreadNotifications)()] : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

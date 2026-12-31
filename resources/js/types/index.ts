@@ -4,6 +4,7 @@ export * from './exams';
 export * from './groups';
 export * from './messages';
 export * from './navigation';
+export * from './notifications';
 export * from './payments';
 export * from './organizations';
 export * from './plans';

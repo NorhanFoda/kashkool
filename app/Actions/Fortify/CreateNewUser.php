@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Notifications\NotifyTrialStarted;
 use App\Actions\Subscriptions\StartTrial;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
@@ -18,10 +19,13 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
 
-    public function __construct(private readonly StartTrial $startTrial) {}
+    public function __construct(
+        private readonly StartTrial $startTrial,
+        private readonly NotifyTrialStarted $notifyTrialStarted,
+    ) {}
 
     /**
-     * Validate the registration data, then create the organization, its owner and its trial on the chosen plan together.
+     * Validate the registration data, then create the organization, its owner and its trial on the chosen plan together, and tell the super admin.
      *
      * @param  array<string, string>  $input
      */
@@ -54,7 +58,11 @@ class CreateNewUser implements CreatesNewUsers
             $owner->role = UserRole::OWNER;
             $owner->save();
 
-            $this->startTrial->handle($organization, isset($input['plan_id']) ? (int) $input['plan_id'] : null);
+            $trial = $this->startTrial->handle($organization, isset($input['plan_id']) ? (int) $input['plan_id'] : null);
+
+            if ($trial !== null) {
+                $this->notifyTrialStarted->handle($organization, $trial);
+            }
 
             return $owner;
         });

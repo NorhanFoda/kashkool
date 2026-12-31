@@ -21,6 +21,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             subscription: CenterAccess | null;
+            adminNotifications: { unread: number } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

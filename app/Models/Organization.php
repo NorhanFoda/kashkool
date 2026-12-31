@@ -181,6 +181,16 @@ class Organization extends Model
     }
 
     /**
+     * The notifications the super admin got about this center.
+     *
+     * @return HasMany<AdminNotification, $this>
+     */
+    public function adminNotifications(): HasMany
+    {
+        return $this->hasMany(AdminNotification::class);
+    }
+
+    /**
      * The latest period that is not cancelled: the one that shows where the center stands.
      *
      * @return HasOne<Subscription, $this>

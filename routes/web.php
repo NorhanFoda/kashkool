@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\OrganizationSuspensionController;
 use App\Http\Controllers\Admin\OrganizationTrialController;
@@ -45,6 +46,12 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])->name('subscriptions.renew');
     Route::patch('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
     Route::patch('subscriptions/{subscription}/restore', [SubscriptionController::class, 'restore'])->name('subscriptions.restore');
+
+    // The super admin's in-app notifications.
+    Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('notifications/read', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::get('notifications/{notification}', [AdminNotificationController::class, 'show'])->name('notifications.show');
+    Route::patch('notifications/{notification}/read', [AdminNotificationController::class, 'markRead'])->name('notifications.read');
 });
 
 // The lock screen: the only center screen that stays open when the account is locked.
