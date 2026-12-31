@@ -23,7 +23,7 @@ class GuardianController extends Controller
         $search = trim($request->string('q')->toString());
 
         return Inertia::render('guardians/Index', [
-            'guardians' => GuardianResource::collection($listGuardians($search))->response()->getData(true),
+            'guardians' => GuardianResource::collection($listGuardians(['search' => $search]))->response()->getData(true),
             'filters' => ['q' => $search],
         ]);
     }

@@ -16,6 +16,7 @@ import {
     UserCog,
     UsersRound,
     Wallet,
+    CreditCard,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -34,6 +35,7 @@ import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import { index as organizationsIndex } from '@/routes/admin/organizations';
 import { index as plansIndex } from '@/routes/admin/plans';
+import { index as subscriptionsIndex } from '@/routes/admin/subscriptions';
 import { index as chargesIndex } from '@/routes/charges';
 import { index as examsIndex } from '@/routes/exams';
 import { index as groupsIndex } from '@/routes/groups';
@@ -130,6 +132,11 @@ const adminNavItems: NavItem[] = [
         title: 'الباقات',
         href: plansIndex(),
         icon: ReceiptText,
+    },
+    {
+        title: 'الاشتراكات',
+        href: subscriptionsIndex(),
+        icon: CreditCard,
     },
 ];
 

@@ -23,7 +23,7 @@ class ExamController extends Controller
     public function index(ListExamsRequest $request, ListExamsQuery $exams, GroupOptionsQuery $groups): Response
     {
         return Inertia::render('exams/Index', [
-            'exams' => ExamResource::collection($exams($request->groupId()))->response()->getData(true),
+            'exams' => ExamResource::collection($exams(['group' => $request->groupId()]))->response()->getData(true),
             'groups' => GroupOptionResource::collection($groups())->resolve(),
             'filters' => ['group_id' => $request->groupId()],
         ]);

@@ -2,6 +2,8 @@
 import { Head, Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
+import OrganizationSubscription from '@/components/subscriptions/OrganizationSubscription.vue';
+import OrganizationSuspension from '@/components/subscriptions/OrganizationSuspension.vue';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/money';
 import { index } from '@/routes/admin/organizations';
@@ -10,12 +12,16 @@ import type {
     OrganizationGroup,
     OrganizationStudent,
     Paginated,
+    PlanOption,
+    Subscription,
 } from '@/types';
 
 const props = defineProps<{
     organization: Organization;
     groups: OrganizationGroup[];
     students: Paginated<OrganizationStudent>;
+    subscriptions: Subscription[];
+    plans: PlanOption[];
 }>();
 
 defineOptions({
@@ -39,7 +45,7 @@ const counts = [
             <Heading
                 class="mb-0"
                 :title="organization.name"
-                :description="`${organization.type_label} · سجّل في ${organization.created_at ?? '-'} · للعرض فقط`"
+                :description="`${organization.type_label} · سجّل في ${organization.created_at ?? '-'}`"
             />
             <Button variant="outline" as-child>
                 <Link :href="index()">رجوع للمراكز</Link>
@@ -58,6 +64,17 @@ const counts = [
                 </div>
             </div>
         </div>
+
+        <OrganizationSubscription
+            :organization-id="organization.id"
+            :subscriptions="subscriptions"
+            :plans="plans"
+        />
+
+        <OrganizationSuspension
+            :organization-id="organization.id"
+            :suspension="organization.suspension"
+        />
 
         <section class="flex flex-col gap-2">
             <h2 class="font-medium">الفريق</h2>

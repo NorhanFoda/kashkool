@@ -10,5 +10,6 @@ export * from './plans';
 export * from './reports';
 export * from './sessions';
 export * from './students';
+export * from './subscriptions';
 export * from './team';
 export * from './ui';

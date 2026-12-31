@@ -10,6 +10,12 @@ return [
         'assistant' => 'Assistant',
         'super_admin' => 'Platform admin',
     ],
+    'subscription_status' => [
+        'trial' => 'Trial',
+        'active' => 'Active',
+        'expired' => 'Expired',
+        'cancelled' => 'Cancelled',
+    ],
     'student_status' => [
         'active' => 'Active',
         'inactive' => 'Inactive',

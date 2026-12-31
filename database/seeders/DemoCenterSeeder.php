@@ -26,7 +26,9 @@ use App\Models\Group;
 use App\Models\GroupSchedule;
 use App\Models\Guardian;
 use App\Models\Organization;
+use App\Models\Plan;
 use App\Models\Student;
+use App\Models\Subscription;
 use App\Models\User;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,6 +58,16 @@ class DemoCenterSeeder extends Seeder
             'name' => 'مركز النور التعليمي',
             'phone' => '01012345678',
         ]);
+
+        // The demo center is on a trial of the default plan (the starter plan is seeded before it).
+        $defaultPlan = Plan::query()->where('is_default', true)->first();
+
+        if ($defaultPlan !== null) {
+            Subscription::factory()->trial($defaultPlan->trial_days)->create([
+                'organization_id' => $organization->id,
+                'plan_id' => $defaultPlan->id,
+            ]);
+        }
 
         $owner = User::factory()->create([
             'organization_id' => $organization->id,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use App\Concerns\HasFilter;
 use Database\Factories\GuardianFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -32,7 +33,21 @@ class Guardian extends Model
     public const LOCAL_PHONE_PATTERN = '/^01[0125]\d{8}$/';
 
     /** @use HasFactory<GuardianFactory> */
-    use BelongsToOrganization, HasFactory;
+    use BelongsToOrganization, HasFactory, HasFilter;
+
+    /**
+     * The filters of the guardians list; each name is a filter<Name> scope (search comes from HasFilter).
+     *
+     * @var list<string>
+     */
+    protected array $filters = ['search'];
+
+    /**
+     * The columns of the search filter.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['name', 'phone'];
 
     /**
      * @return array<string, string>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Http\Resources\Subscriptions\SubscriptionResource;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -28,6 +29,14 @@ class OrganizationResource extends JsonResource
                 'email' => $this->owner->email,
                 'phone' => $this->owner->phone,
             ]),
+            'subscription' => $this->whenLoaded('subscription', fn (): ?array => $this->subscription === null
+                ? null
+                : SubscriptionResource::make($this->subscription)->resolve()),
+            'suspension' => $this->suspended_at === null ? null : [
+                'suspended_at' => $this->suspended_at->toDateString(),
+                'reason' => $this->suspension_reason,
+                'contact' => $this->suspension_contact,
+            ],
             'groups_count' => $this->groups_count,
             'students_count' => $this->students_count,
             'assistants_count' => $this->assistants_count,

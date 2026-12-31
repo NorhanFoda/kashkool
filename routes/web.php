@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\OrganizationController;
+use App\Http\Controllers\Admin\OrganizationSuspensionController;
+use App\Http\Controllers\Admin\OrganizationTrialController;
 use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeReminderController;
@@ -33,6 +36,14 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::get('/', AdminDashboardController::class)->name('index');
     Route::resource('plans', PlanController::class)->except('show');
     Route::resource('organizations', OrganizationController::class)->only(['index', 'show']);
+    Route::post('organizations/{organization}/subscriptions', [SubscriptionController::class, 'store'])->name('organizations.subscriptions.store');
+    Route::put('organizations/{organization}/trial', [OrganizationTrialController::class, 'update'])->name('organizations.trial.update');
+    Route::post('organizations/{organization}/suspension', [OrganizationSuspensionController::class, 'store'])->name('organizations.suspension.store');
+    Route::delete('organizations/{organization}/suspension', [OrganizationSuspensionController::class, 'destroy'])->name('organizations.suspension.destroy');
+    Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+    Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])->name('subscriptions.renew');
+    Route::patch('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
+    Route::patch('subscriptions/{subscription}/restore', [SubscriptionController::class, 'restore'])->name('subscriptions.restore');
 });
 
 Route::middleware(['auth', 'tenant'])->group(function () {

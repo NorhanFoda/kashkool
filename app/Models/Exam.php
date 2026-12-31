@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use App\Concerns\HasFilter;
 use Database\Factories\ExamFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,7 +31,25 @@ use Illuminate\Support\Carbon;
 class Exam extends Model
 {
     /** @use HasFactory<ExamFactory> */
-    use BelongsToOrganization, HasFactory;
+    use BelongsToOrganization, HasFactory, HasFilter;
+
+    /**
+     * The filters of the exams list; each name is a filter<Name> scope.
+     *
+     * @var list<string>
+     */
+    protected array $filters = ['group'];
+
+    /**
+     * Exams of one group.
+     *
+     * @param  Builder<Exam>  $query
+     */
+    #[Scope]
+    protected function filterGroup(Builder $query, int $groupId): void
+    {
+        $query->where('group_id', $groupId);
+    }
 
     /** The private disk that holds the attached PDF exams. */
     public const string PAPER_DISK = 'local';

@@ -25,14 +25,8 @@ final class SearchGuardiansQuery
             return new Collection;
         }
 
-        $like = '%'.addcslashes($term, '%_\\').'%';
-        // Phones are stored as +20..., so a typed 010... is matched without its leading zero.
-        $phoneDigits = ltrim((string) preg_replace('/\D/', '', $term), '0');
-
         return Guardian::query()
-            ->where(fn ($query) => $query
-                ->where('name', 'like', $like)
-                ->when($phoneDigits !== '', fn ($query) => $query->orWhere('phone', 'like', '%'.$phoneDigits.'%')))
+            ->filter(['search' => $term])
             ->orderBy('name')
             ->limit(self::LIMIT)
             ->get();

@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
+import SubscriptionStatusBadge from '@/components/subscriptions/SubscriptionStatusBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,7 @@ import type { Organization, Paginated } from '@/types';
 
 const props = defineProps<{
     organizations: Paginated<Organization>;
-    filters: { q: string };
+    filters: { q: string; subscription: string };
 }>();
 
 defineOptions({
@@ -19,12 +20,20 @@ defineOptions({
     },
 });
 
+const selectClass =
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 sm:w-48';
+
 const search = ref(props.filters.q);
+const subscription = ref(props.filters.subscription);
 
 function applyFilters(): void {
     router.get(
         index.url(),
-        { q: search.value || undefined },
+        {
+            q: search.value || undefined,
+            subscription:
+                subscription.value === 'all' ? undefined : subscription.value,
+        },
         { preserveState: true, replace: true },
     );
 }
@@ -37,7 +46,7 @@ function applyFilters(): void {
         <Heading
             class="mb-0"
             title="المراكز"
-            description="كل المراكز المسجلة على المنصة وأصحابها. للعرض فقط."
+            description="كل المراكز المسجلة على المنصة وأصحابها واشتراكاتها."
         />
 
         <form
@@ -50,6 +59,19 @@ function applyFilters(): void {
                 placeholder="ابحث باسم المركز أو اسم أو إيميل أو موبايل صاحبه"
                 class="sm:max-w-md"
             />
+            <select
+                v-model="subscription"
+                :class="selectClass"
+                data-test="filter-subscription"
+                @change="applyFilters"
+            >
+                <option value="all">كل الاشتراكات</option>
+                <option value="trial">تجربة</option>
+                <option value="active">مفعّل</option>
+                <option value="expired">منتهي</option>
+                <option value="none">من غير اشتراك</option>
+                <option value="suspended">موقوف</option>
+            </select>
             <Button type="submit" variant="secondary">بحث</Button>
         </form>
 
@@ -73,6 +95,18 @@ function applyFilters(): void {
                         <Badge variant="outline">{{
                             organization.type_label
                         }}</Badge>
+                        <SubscriptionStatusBadge
+                            v-if="organization.subscription"
+                            :status="organization.subscription.status"
+                            :label="organization.subscription.status_label"
+                        />
+                        <Badge v-else variant="outline">من غير اشتراك</Badge>
+                        <Badge
+                            v-if="organization.suspension"
+                            variant="destructive"
+                            data-test="suspended-badge"
+                            >موقوف</Badge
+                        >
                     </div>
                     <span
                         v-if="organization.owner"

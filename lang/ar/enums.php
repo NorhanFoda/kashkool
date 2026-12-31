@@ -10,6 +10,12 @@ return [
         'assistant' => 'مساعد',
         'super_admin' => 'مدير المنصة',
     ],
+    'subscription_status' => [
+        'trial' => 'تجربة',
+        'active' => 'مفعّل',
+        'expired' => 'منتهي',
+        'cancelled' => 'ملغي',
+    ],
     'student_status' => [
         'active' => 'نشط',
         'inactive' => 'غير نشط',

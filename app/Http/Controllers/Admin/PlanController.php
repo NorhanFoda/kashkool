@@ -54,8 +54,10 @@ class PlanController extends Controller
 
     public function destroy(Plan $plan, DeletePlan $deletePlan): RedirectResponse
     {
-        if (! $deletePlan->handle($plan)) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('plans.cannot_delete_default')]);
+        $blockedBy = $deletePlan->handle($plan);
+
+        if ($blockedBy !== null) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('plans.cannot_delete_'.$blockedBy)]);
 
             return back();
         }

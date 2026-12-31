@@ -20,7 +20,6 @@ class OrganizationFactory extends Factory
             'name' => fake()->company(),
             'type' => OrganizationType::CENTER,
             'phone' => '+2010'.fake()->numerify('########'),
-            'plan' => 'basic',
             'settings' => null,
         ];
     }

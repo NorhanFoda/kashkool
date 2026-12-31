@@ -237,21 +237,12 @@ test('a model with the search filter declares the columns to search', function (
 })->with('filterable models');
 
 test('queries do not build their own text search, filters live in the model', function () {
-    // Legacy searches written before HasFilter. Move each into its model's scopes when that model is converted,
-    // then remove it from this list.
-    $legacy = [
-        'Admin/ListOrganizationsQuery.php',
-        'Guardians/ListGuardiansQuery.php',
-        'Guardians/SearchGuardiansQuery.php',
-        'Messages/MessagesQuery.php',
-    ];
-
     $offenders = [];
 
     foreach ((new Finder)->files()->name('*.php')->in(dirname(__DIR__, 2).'/app/Queries') as $file) {
         $relative = str_replace('\\', '/', $file->getRelativePathname());
 
-        if (str_contains((string) file_get_contents($file->getPathname()), 'addcslashes(') && ! in_array($relative, $legacy, true)) {
+        if (str_contains((string) file_get_contents($file->getPathname()), 'addcslashes(')) {
             $offenders[] = $relative;
         }
     }

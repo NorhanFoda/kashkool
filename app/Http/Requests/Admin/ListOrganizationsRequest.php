@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ListOrganizationsRequest extends FormRequest
 {
@@ -14,6 +15,7 @@ class ListOrganizationsRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
+            'subscription' => ['nullable', Rule::in(['all', 'trial', 'active', 'expired', 'none', 'suspended'])],
         ];
     }
 
@@ -30,5 +32,10 @@ class ListOrganizationsRequest extends FormRequest
     public function search(): string
     {
         return trim((string) $this->validated('q'));
+    }
+
+    public function subscription(): string
+    {
+        return (string) ($this->validated('subscription') ?? 'all');
     }
 }

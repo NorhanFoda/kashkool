@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
+use App\Concerns\HasFilter;
 use App\Enums\MessageStatus;
 use App\Enums\MessageType;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -34,7 +37,73 @@ use Illuminate\Support\Carbon;
 #[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'exam_id', 'period', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
-    use BelongsToOrganization;
+    use BelongsToOrganization, HasFilter;
+
+    /**
+     * The filters of the message log; each name is a filter<Name> scope (search comes from HasFilter).
+     *
+     * @var list<string>
+     */
+    protected array $filters = ['status', 'type', 'from', 'to', 'search'];
+
+    /**
+     * The columns of the search filter: the guardian's name and phone and the student's name.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['guardian.name', 'guardian.phone', 'student.name'];
+
+    /**
+     * Messages with this status; an unknown value leaves the list unfiltered.
+     *
+     * @param  Builder<Message>  $query
+     */
+    #[Scope]
+    protected function filterStatus(Builder $query, MessageStatus|string $status): void
+    {
+        $status = $status instanceof MessageStatus ? $status : MessageStatus::tryFrom($status);
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+    }
+
+    /**
+     * Messages of this type; an unknown value leaves the list unfiltered.
+     *
+     * @param  Builder<Message>  $query
+     */
+    #[Scope]
+    protected function filterType(Builder $query, MessageType|string $type): void
+    {
+        $type = $type instanceof MessageType ? $type : MessageType::tryFrom($type);
+
+        if ($type !== null) {
+            $query->where('type', $type);
+        }
+    }
+
+    /**
+     * Messages prepared on or after this date (Y-m-d).
+     *
+     * @param  Builder<Message>  $query
+     */
+    #[Scope]
+    protected function filterFrom(Builder $query, string $date): void
+    {
+        $query->whereDate('created_at', '>=', $date);
+    }
+
+    /**
+     * Messages prepared on or before this date (Y-m-d).
+     *
+     * @param  Builder<Message>  $query
+     */
+    #[Scope]
+    protected function filterTo(Builder $query, string $date): void
+    {
+        $query->whereDate('created_at', '<=', $date);
+    }
 
     /** The placeholders a message template may use, written {student} and so on. */
     public const PLACEHOLDERS = ['student', 'group', 'day', 'date', 'center'];
