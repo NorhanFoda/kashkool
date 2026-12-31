@@ -1,6 +1,7 @@
 export type AdminNotificationType =
     | 'trial_started'
     | 'trial_ended'
+    | 'deletion_warning'
     | 'center_deleted';
 
 export type AdminNotification = {
@@ -12,7 +13,7 @@ export type AdminNotification = {
     organization_name: string;
     plan_name: string | null;
     owner: { name: string; email: string; phone: string | null } | null;
-    /** A wa.me link to the owner with the "your trial ended, subscribe to continue" text prefilled. */
+    /** A wa.me link to the owner with the "trial ended" or "data will be deleted on <date>" text prefilled. */
     whatsapp_url: string | null;
     is_read: boolean;
     created_at: string | null;

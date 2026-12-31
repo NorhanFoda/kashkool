@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Notifications\MarkNotificationsRead;
+use App\Enums\AdminNotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Notifications\ListAdminNotificationsRequest;
 use App\Http\Resources\Notifications\AdminNotificationResource;
@@ -32,9 +33,11 @@ class AdminNotificationController extends Controller
     {
         $markRead->handle($notification);
 
-        return $notification->organization_id === null
-            ? to_route('admin.notifications.index')
-            : to_route('admin.organizations.show', $notification->organization_id);
+        return match (true) {
+            $notification->type === AdminNotificationType::DELETION_WARNING => to_route('admin.deletions.index'),
+            $notification->organization_id === null => to_route('admin.notifications.index'),
+            default => to_route('admin.organizations.show', $notification->organization_id),
+        };
     }
 
     public function markRead(AdminNotification $notification, MarkNotificationsRead $markRead): RedirectResponse

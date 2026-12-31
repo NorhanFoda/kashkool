@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Trash2, TimerOff, UserPlus } from '@lucide/vue';
+import { Clock, Trash2, TimerOff, UserPlus } from '@lucide/vue';
 import type { Component } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,7 @@ const tabs = [
 const icons: Record<AdminNotificationType, Component> = {
     trial_started: UserPlus,
     trial_ended: TimerOff,
+    deletion_warning: Clock,
     center_deleted: Trash2,
 };
 
@@ -155,7 +156,18 @@ function readOne(notification: AdminNotification): void {
 
                 <div class="flex flex-wrap gap-2">
                     <Button
-                        v-if="notification.organization_id"
+                        v-if="notification.type === 'deletion_warning'"
+                        size="sm"
+                        as-child
+                    >
+                        <Link
+                            :href="show({ notification: notification.id })"
+                            data-test="open-deletions"
+                            >قائمة المراكز اللي هتتمسح</Link
+                        >
+                    </Button>
+                    <Button
+                        v-else-if="notification.organization_id"
                         size="sm"
                         as-child
                     >

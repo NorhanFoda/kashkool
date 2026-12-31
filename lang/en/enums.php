@@ -13,6 +13,7 @@ return [
     'admin_notification_type' => [
         'trial_started' => 'New trial',
         'trial_ended' => 'Trial ended',
+        'deletion_warning' => 'Deletion warning',
         'center_deleted' => 'Center deleted',
     ],
     'subscription_status' => [

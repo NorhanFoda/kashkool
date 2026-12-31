@@ -7,15 +7,18 @@ use App\Enums\MessageType;
 use App\Enums\OrganizationType;
 use App\Enums\SubscriptionStatus;
 use App\Enums\UserRole;
+use Carbon\CarbonImmutable;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * The tenant account that owns all data.
@@ -28,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $suspended_at Set while the super admin has stopped the account by hand.
  * @property string|null $suspension_reason Shown to the center while it is suspended.
  * @property string|null $suspension_contact Contact details shown to the center while it is suspended.
+ * @property CarbonImmutable|null $deletion_exempt_until The super admin keeps the data of this trial-only center through this day.
+ * @property CarbonImmutable|null $deletion_date Set by PendingDeletionsQuery: the day the data is deleted.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read int|null $groups_count Set by the organizations queries (withCount).
@@ -88,6 +93,86 @@ class Organization extends Model
             'settings' => 'array',
             'suspended_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The last day the super admin keeps this center's data. Stored as a plain Y-m-d day, like the subscription dates.
+     *
+     * @return Attribute<CarbonImmutable|null, string|Carbon|CarbonImmutable|null>
+     */
+    protected function deletionExemptUntil(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?CarbonImmutable => $value === null ? null : CarbonImmutable::parse($value)->startOfDay(),
+            set: fn (string|Carbon|CarbonImmutable|null $value): ?string => $value === null ? null : CarbonImmutable::parse($value)->toDateString(),
+        );
+    }
+
+    /**
+     * Centers that only used the trial and are not covered today: they keep their data until their deletion date.
+     * Never a center that ever had a paid month, a suspended one, or one with a period covering today.
+     *
+     * @param  Builder<Organization>  $query
+     */
+    #[Scope]
+    protected function abandonedTrial(Builder $query): void
+    {
+        $query->whereNull('suspended_at')
+            ->whereHas('subscriptions')
+            ->whereDoesntHave('subscriptions', fn ($periods) => $periods->whereNotNull('billing_day'))
+            ->whereDoesntHave('subscriptions', fn ($periods) => $periods->covering());
+    }
+
+    /**
+     * A wa.me link to a phone with the text prefilled, so the super admin sends it with one tap. Empty without a phone.
+     */
+    public static function whatsappUrl(?string $phone, string $text): ?string
+    {
+        $digits = (string) preg_replace('/\D/', '', (string) $phone);
+
+        if ($digits === '') {
+            return null;
+        }
+
+        $international = str_starts_with($digits, '0') ? '20'.substr($digits, 1) : $digits;
+
+        return 'https://wa.me/'.$international.'?text='.rawurlencode($text);
+    }
+
+    /**
+     * The day a center that only used the trial has its data deleted: the retention months after its last trial
+     * ended. Empty when the center ever had a paid month (a paid period always has a billing day) or never had a
+     * period. A cancelled trial counts as ended on the day it was cancelled, if that came first.
+     *
+     * This is the one rule behind both the date shown on the lock screen and the daily deletion, so the two can
+     * never disagree.
+     *
+     * An exemption from the super admin moves the date to the day after the last exempt day, when that is later.
+     *
+     * @param  Collection<int, Subscription>  $periods  Every period of the center, cancelled ones included.
+     */
+    public static function deletionDateFor(Collection $periods, ?CarbonImmutable $exemptUntil = null): ?CarbonImmutable
+    {
+        if ($periods->whereNotNull('billing_day')->isNotEmpty()) {
+            return null;
+        }
+
+        $lastEnd = $periods
+            ->map(function (Subscription $trial): CarbonImmutable {
+                $cancelledOn = $trial->cancelled_at !== null ? CarbonImmutable::parse($trial->cancelled_at->toDateString()) : null;
+
+                return $cancelledOn !== null && $cancelledOn->lessThan($trial->ends_at) ? $cancelledOn : $trial->ends_at;
+            })
+            ->sortDesc()
+            ->first();
+
+        $date = $lastEnd?->addMonthsNoOverflow((int) config('kashkool.trial_retention_months'));
+
+        if ($date !== null && $exemptUntil !== null && $exemptUntil->addDay()->greaterThan($date)) {
+            return $exemptUntil->addDay();
+        }
+
+        return $date;
     }
 
     /**

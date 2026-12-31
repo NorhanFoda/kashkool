@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { index as deletionsIndex } from '@/routes/admin/deletions';
 import { index as notificationsIndex } from '@/routes/admin/notifications';
 import { index as organizationsIndex } from '@/routes/admin/organizations';
 import { index as plansIndex } from '@/routes/admin/plans';
@@ -139,6 +140,11 @@ const adminNavItems = computed<NavItem[]>(() => [
         title: 'الاشتراكات',
         href: subscriptionsIndex(),
         icon: CreditCard,
+    },
+    {
+        title: 'قيد المسح',
+        href: deletionsIndex(),
+        icon: Clock,
     },
     {
         title: 'الإشعارات',

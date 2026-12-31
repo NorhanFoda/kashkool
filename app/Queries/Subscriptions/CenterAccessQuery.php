@@ -7,7 +7,6 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Organization;
 use App\Models\Subscription;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
 
 /**
  * Where a center stands today: open or locked (and why), the trial it is on, and, for a center that only
@@ -55,7 +54,7 @@ final class CenterAccessQuery
                 'reason' => $organization->suspension_reason,
                 'contact' => $organization->suspension_contact,
             ] : null,
-            'deletion_date' => $suspended ? null : $this->deletionDate($periods),
+            'deletion_date' => $suspended ? null : Organization::deletionDateFor($periods, $organization->deletion_exempt_until),
         ];
     }
 
@@ -81,30 +80,5 @@ final class CenterAccessQuery
             'days' => (int) $trial->starts_at->diffInDays($trial->ends_at),
             'days_left' => max(0, (int) CarbonImmutable::today()->diffInDays($trial->ends_at)),
         ];
-    }
-
-    /**
-     * The day a trial-only center's data is deleted: the retention months after its last trial ended. Empty
-     * when the center ever had a paid month (a paid period always has a billing day) or never had a trial.
-     * A cancelled trial counts as ended on the day it was cancelled, if that came first.
-     *
-     * @param  Collection<int, Subscription>  $periods
-     */
-    private function deletionDate(Collection $periods): ?CarbonImmutable
-    {
-        if ($periods->whereNotNull('billing_day')->isNotEmpty()) {
-            return null;
-        }
-
-        $lastEnd = $periods
-            ->map(function (Subscription $trial): CarbonImmutable {
-                $cancelledOn = $trial->cancelled_at !== null ? CarbonImmutable::parse($trial->cancelled_at->toDateString()) : null;
-
-                return $cancelledOn !== null && $cancelledOn->lessThan($trial->ends_at) ? $cancelledOn : $trial->ends_at;
-            })
-            ->sortDesc()
-            ->first();
-
-        return $lastEnd?->addMonthsNoOverflow((int) config('kashkool.trial_retention_months'));
     }
 }

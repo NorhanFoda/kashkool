@@ -13,6 +13,7 @@ return [
     'admin_notification_type' => [
         'trial_started' => 'تجربة جديدة',
         'trial_ended' => 'انتهاء تجربة',
+        'deletion_warning' => 'تنبيه قبل المسح',
         'center_deleted' => 'مسح مركز',
     ],
     'subscription_status' => [

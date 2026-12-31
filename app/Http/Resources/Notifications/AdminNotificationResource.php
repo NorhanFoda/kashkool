@@ -4,6 +4,7 @@ namespace App\Http\Resources\Notifications;
 
 use App\Enums\AdminNotificationType;
 use App\Models\AdminNotification;
+use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,6 +27,7 @@ class AdminNotificationResource extends JsonResource
             'message' => __('admin_notifications.messages.'.$this->type->value, [
                 'center' => $this->organization_name,
                 'plan' => is_string($planName) ? $planName : '—',
+                'date' => $this->deletionDate(),
             ]),
             'organization_id' => $this->organization_id,
             'organization_name' => $this->organization_name,
@@ -38,26 +40,30 @@ class AdminNotificationResource extends JsonResource
     }
 
     /**
-     * For an ended trial: a wa.me link to the owner with the text "your trial ended, subscribe to continue"
-     * prefilled, so the super admin sends it with one tap. Empty for the other types or without a phone.
+     * A wa.me link to the owner with the text prefilled, so the super admin sends it with one tap: "your trial
+     * ended, subscribe to continue" for an ended trial, "your data will be deleted on <date>" for a warning.
+     * Empty for the other types or without a phone.
      */
     private function whatsappUrl(): ?string
     {
         $phone = data_get($this->data, 'owner.phone');
 
-        if ($this->type !== AdminNotificationType::TRIAL_ENDED || ! is_string($phone)) {
-            return null;
-        }
+        $text = match ($this->type) {
+            AdminNotificationType::TRIAL_ENDED => __('admin_notifications.trial_ended_whatsapp', ['center' => $this->organization_name]),
+            AdminNotificationType::DELETION_WARNING => __('deletions.whatsapp_warning', [
+                'center' => $this->organization_name,
+                'date' => $this->deletionDate(),
+            ]),
+            default => null,
+        };
 
-        $digits = (string) preg_replace('/\D/', '', $phone);
+        return $text === null || ! is_string($phone) ? null : Organization::whatsappUrl($phone, $text);
+    }
 
-        if ($digits === '') {
-            return null;
-        }
+    private function deletionDate(): string
+    {
+        $date = data_get($this->data, 'deletion_date');
 
-        $international = str_starts_with($digits, '0') ? '20'.substr($digits, 1) : $digits;
-        $text = __('admin_notifications.trial_ended_whatsapp', ['center' => $this->organization_name]);
-
-        return 'https://wa.me/'.$international.'?text='.rawurlencode($text);
+        return is_string($date) ? $date : '—';
     }
 }

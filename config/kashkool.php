@@ -25,4 +25,16 @@ return [
 
     'trial_retention_months' => 3,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Warning before a center is deleted
+    |--------------------------------------------------------------------------
+    |
+    | The super admin is notified this many days before a center's data is deleted. The super admin can change the
+    | number on the "about to be deleted" screen; this is the value used until then.
+    |
+    */
+
+    'deletion_warning_days' => 3,
+
 ];

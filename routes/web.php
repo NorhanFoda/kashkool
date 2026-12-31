@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminDeletionController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\OrganizationSuspensionController;
@@ -46,6 +47,12 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])->name('subscriptions.renew');
     Route::patch('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
     Route::patch('subscriptions/{subscription}/restore', [SubscriptionController::class, 'restore'])->name('subscriptions.restore');
+
+    // Trial-only centers about to be deleted: the list, the exemption and the warning days.
+    Route::get('deletions', [AdminDeletionController::class, 'index'])->name('deletions.index');
+    Route::patch('deletions/warning-days', [AdminDeletionController::class, 'warningDays'])->name('deletions.warning-days');
+    Route::post('deletions/{organization}/exemption', [AdminDeletionController::class, 'exempt'])->name('deletions.exempt');
+    Route::delete('deletions/{organization}/exemption', [AdminDeletionController::class, 'unexempt'])->name('deletions.unexempt');
 
     // The super admin's in-app notifications.
     Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
