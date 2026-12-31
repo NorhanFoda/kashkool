@@ -85,7 +85,8 @@ trait HasFilter
     #[Scope]
     protected function filterSearch(Builder $query, string $keyword): void
     {
-        $like = '%'.addcslashes($keyword, '%_\\').'%';
+        // "!" is the escape character, because "\\" is not an escape in SQLite and needs doubling in MySQL.
+        $like = '%'.(string) preg_replace('/[!%_]/', '!$0', $keyword).'%';
         $phoneDigits = ltrim((string) preg_replace('/\D/', '', $keyword), '0');
 
         // Columns of one relation share one subquery: [relation => [column, ...]], '' is the model itself.
@@ -100,11 +101,17 @@ trait HasFilter
             foreach ($byRelation as $relation => $columns) {
                 $match = fn (Builder $target) => $target->where(function (Builder $group) use ($columns, $like, $phoneDigits): void {
                     foreach ($columns as $column) {
-                        if ($column !== 'phone') {
-                            $group->orWhere($column, 'like', $like);
-                        } elseif ($phoneDigits !== '') {
-                            $group->orWhere($column, 'like', '%'.$phoneDigits.'%');
+                        $pattern = $column === 'phone' ? ($phoneDigits === '' ? null : '%'.$phoneDigits.'%') : $like;
+
+                        if ($pattern === null) {
+                            continue;
                         }
+
+                        // The column is wrapped by the grammar and comes from the model's own $searchable list, never from input.
+                        $wrapped = $group->getQuery()->getGrammar()->wrap($group->getModel()->qualifyColumn($column));
+
+                        // @phpstan-ignore argument.type
+                        $group->orWhereRaw("{$wrapped} like ? escape '!'", [$pattern]);
                     }
                 });
 
