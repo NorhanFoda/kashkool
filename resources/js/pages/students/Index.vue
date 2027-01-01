@@ -2,7 +2,9 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Phone, Plus, Power } from '@lucide/vue';
 import { ref } from 'vue';
+import { toast } from 'vue-sonner';
 import Heading from '@/components/Heading.vue';
+import PlanUsageNotice from '@/components/subscriptions/PlanUsageNotice.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,11 +16,12 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { create, edit, index, status } from '@/routes/students';
-import type { Paginated, Student } from '@/types';
+import type { Paginated, PlanUsage, Student } from '@/types';
 
 const props = defineProps<{
     students: Paginated<Student>;
     filters: { q: string; status: string };
+    usage: PlanUsage;
 }>();
 
 defineOptions({
@@ -49,7 +52,18 @@ function toggleStatus(student: Student): void {
             : `هتفعّل الطالب "${student.name}"؟`;
 
     if (confirm(message)) {
-        router.patch(status.url(student.id), {}, { preserveScroll: true });
+        router.patch(
+            status.url(student.id),
+            {},
+            {
+                preserveScroll: true,
+                onError: (errors) => {
+                    if (errors.plan_limit) {
+                        toast.error(errors.plan_limit);
+                    }
+                },
+            },
+        );
     }
 }
 </script>
@@ -72,6 +86,8 @@ function toggleStatus(student: Student): void {
                 </Link>
             </Button>
         </div>
+
+        <PlanUsageNotice :usage="usage" unit="طالب نشط" />
 
         <form
             class="flex flex-col gap-2 sm:flex-row"
@@ -230,6 +246,11 @@ function toggleStatus(student: Student): void {
                                 @click="toggleStatus(student)"
                             >
                                 <Power />
+                                {{
+                                    student.status === 'active'
+                                        ? 'إيقاف'
+                                        : 'تفعيل'
+                                }}
                             </Button>
                         </td>
                     </tr>

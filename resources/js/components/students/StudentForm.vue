@@ -506,6 +506,8 @@ function removeGuardian(position: number): void {
             <InputError :message="errors.notes" />
         </div>
 
+        <InputError :message="errors.plan_limit" data-test="plan-limit-error" />
+
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
             <Button as-child variant="ghost">
                 <Link :href="index()">إلغاء</Link>

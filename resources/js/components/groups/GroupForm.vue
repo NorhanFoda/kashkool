@@ -298,6 +298,8 @@ function removeSlot(position: number): void {
             </Button>
         </fieldset>
 
+        <InputError :message="errors.plan_limit" data-test="plan-limit-error" />
+
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
             <Button as-child variant="ghost">
                 <Link :href="index()">إلغاء</Link>

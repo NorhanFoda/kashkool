@@ -2,13 +2,15 @@
 
 namespace App\Actions\Students;
 
+use App\Actions\Subscriptions\EnsureWithinPlanLimit;
+use App\Enums\PlanLimit;
 use App\Enums\StudentStatus;
 use App\Models\Guardian;
 use App\Models\Student;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates or updates a student together with their guardians.
+ * Creates or updates a student together with their guardians. A new student needs a free place in the plan's limit.
  *
  * A guardian is one record per organization and phone, so a phone that already exists is reused
  * (siblings, or a parent who has another child here); when the typed name differs, the request has
@@ -17,7 +19,10 @@ use Illuminate\Support\Facades\DB;
  */
 class SaveStudent
 {
-    public function __construct(private readonly EnrollStudent $enrollStudent) {}
+    public function __construct(
+        private readonly EnrollStudent $enrollStudent,
+        private readonly EnsureWithinPlanLimit $ensureWithinLimit,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  The validated StudentRequest data.
@@ -28,6 +33,7 @@ class SaveStudent
             $isNew = ! $student->exists;
 
             if ($isNew) {
+                $this->ensureWithinLimit->handle(PlanLimit::STUDENTS);
                 $student->status = StudentStatus::ACTIVE;
             }
 

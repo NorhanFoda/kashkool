@@ -20,6 +20,8 @@ export type Group = {
     name: string;
     subject: string;
     level: string | null;
+    status: 'active' | 'inactive';
+    status_label: string;
     fee_type: FeeType;
     fee_type_label: string;
     fee_amount: number;

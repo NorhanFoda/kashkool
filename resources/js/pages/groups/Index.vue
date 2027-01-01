@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Eye, Pencil, Plus, Power, Trash2 } from '@lucide/vue';
+import { toast } from 'vue-sonner';
 import Heading from '@/components/Heading.vue';
+import PlanUsageNotice from '@/components/subscriptions/PlanUsageNotice.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { create, destroy, edit, index, show } from '@/routes/groups';
-import type { Group } from '@/types';
+import { create, destroy, edit, index, show, status } from '@/routes/groups';
+import type { Group, PlanUsage } from '@/types';
 
 defineProps<{
     groups: Group[];
+    usage: PlanUsage;
 }>();
 
 defineOptions({
@@ -17,6 +20,28 @@ defineOptions({
         breadcrumbs: [{ title: 'المجموعات', href: index() }],
     },
 });
+
+function toggleStatus(group: Group): void {
+    const message =
+        group.status === 'active'
+            ? `هتوقف مجموعة "${group.name}"؟ حصصها القادمة هتتشال ومش هيتعمل لها رسوم شهرية جديدة، وسجلها وطلابها هيفضلوا محفوظين.`
+            : `هتفعّل مجموعة "${group.name}"؟ حصصها القادمة هتتجهز تاني.`;
+
+    if (confirm(message)) {
+        router.patch(
+            status.url(group.id),
+            {},
+            {
+                preserveScroll: true,
+                onError: (errors) => {
+                    if (errors.plan_limit) {
+                        toast.error(errors.plan_limit);
+                    }
+                },
+            },
+        );
+    }
+}
 
 function remove(group: Group): void {
     if (confirm(`هتحذف مجموعة "${group.name}" وكل حصصها. متأكد؟`)) {
@@ -44,6 +69,8 @@ function remove(group: Group): void {
             </Button>
         </div>
 
+        <PlanUsageNotice :usage="usage" unit="مجموعة نشطة" />
+
         <div
             v-if="groups.length === 0"
             class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"
@@ -53,12 +80,25 @@ function remove(group: Group): void {
         </div>
 
         <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <Card v-for="group in groups" :key="group.id">
+            <Card
+                v-for="group in groups"
+                :key="group.id"
+                :class="{ 'opacity-70': group.status === 'inactive' }"
+            >
                 <CardHeader>
-                    <CardTitle>
+                    <CardTitle class="flex items-center justify-between gap-2">
                         <Link :href="show(group.id)" class="hover:underline">{{
                             group.name
                         }}</Link>
+                        <Badge
+                            :variant="
+                                group.status === 'active'
+                                    ? 'secondary'
+                                    : 'outline'
+                            "
+                            data-test="group-status"
+                            >{{ group.status_label }}</Badge
+                        >
                     </CardTitle>
                     <p class="text-sm text-muted-foreground">
                         {{ group.subject
@@ -113,7 +153,7 @@ function remove(group: Group): void {
                         </div>
                     </dl>
 
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <Button
                             as-child
                             variant="outline"
@@ -135,6 +175,20 @@ function remove(group: Group): void {
                                 <Pencil />
                                 تعديل
                             </Link>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            :aria-label="
+                                group.status === 'active'
+                                    ? 'إيقاف المجموعة'
+                                    : 'تفعيل المجموعة'
+                            "
+                            data-test="toggle-group-status"
+                            @click="toggleStatus(group)"
+                        >
+                            <Power />
+                            {{ group.status === 'active' ? 'إيقاف' : 'تفعيل' }}
                         </Button>
                         <Button
                             variant="ghost"

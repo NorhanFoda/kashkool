@@ -3,6 +3,7 @@
 namespace App\Actions\Payments;
 
 use App\Enums\FeeType;
+use App\Enums\GroupStatus;
 use App\Enums\StudentStatus;
 use App\Models\Charge;
 use App\Models\Enrollment;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 /**
- * Creates the monthly fee of every active student in a monthly group.
+ * Creates the monthly fee of every active student in an active monthly group.
  *
  * The fee of a month opens three days before the month ends and is due on the group's due day (1 to 7)
  * of the next month. When the job misses a day, the next run still creates the last opened month, and
@@ -36,7 +37,7 @@ class GenerateMonthlyCharges
 
         Enrollment::query()
             ->with('group:id,fee_amount,due_day')
-            ->whereHas('group', fn ($group) => $group->where('fee_type', FeeType::MONTHLY))
+            ->whereHas('group', fn ($group) => $group->where('fee_type', FeeType::MONTHLY)->where('status', GroupStatus::ACTIVE))
             ->whereHas('student', fn ($student) => $student->where('status', StudentStatus::ACTIVE))
             ->whereDate('started_at', '<=', $periodEnd->toDateString())
             ->where(fn ($ended) => $ended->whereNull('ended_at')->orWhereDate('ended_at', '>=', $period->toDateString()))

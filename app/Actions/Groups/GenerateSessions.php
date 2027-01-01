@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * Creates the class sessions of a group from its weekly slots.
  *
  * Only the group's term is covered (starts_on up to endsOn()), and never the past. When the term
- * ends the teacher renews it by editing the group.
+ * ends the teacher renews it by editing the group. A stopped group gets no sessions.
  *
  * Safe to run repeatedly: the unique index on (group, date, start time) skips what already exists.
  */
@@ -23,6 +23,10 @@ class GenerateSessions
      */
     public function handle(Group $group): int
     {
+        if (! $group->isActive()) {
+            return 0;
+        }
+
         $from = Carbon::today()->max($group->starts_on);
         $to = $group->endsOn();
 

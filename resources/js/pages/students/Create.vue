@@ -3,11 +3,13 @@ import { Head } from '@inertiajs/vue3';
 import StudentController from '@/actions/App/Http/Controllers/StudentController';
 import Heading from '@/components/Heading.vue';
 import StudentForm from '@/components/students/StudentForm.vue';
+import PlanUsageNotice from '@/components/subscriptions/PlanUsageNotice.vue';
 import { create, index } from '@/routes/students';
-import type { GroupOption } from '@/types';
+import type { GroupOption, PlanUsage } from '@/types';
 
 defineProps<{
     groups: GroupOption[];
+    usage: PlanUsage;
 }>();
 
 defineOptions({
@@ -28,6 +30,8 @@ defineOptions({
             title="طالب جديد"
             description="بيانات الطالب وأولياء أمره، وتقدر تشتركه في مجموعة على طول."
         />
+
+        <PlanUsageNotice class="mb-6" :usage="usage" unit="طالب نشط" />
 
         <StudentForm
             :form-props="StudentController.store.form()"

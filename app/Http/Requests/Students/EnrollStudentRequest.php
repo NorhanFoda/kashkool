@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Students;
 
 use App\Rules\Students\GroupExists;
+use App\Rules\Students\GroupIsActive;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,7 +15,7 @@ class EnrollStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'group_id' => ['required', 'integer', new GroupExists],
+            'group_id' => ['required', 'integer', new GroupExists, new GroupIsActive],
             'custom_fee' => ['nullable', 'numeric', 'min:0', 'max:100000', 'decimal:0,2'],
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
 use App\Enums\FeeType;
+use App\Enums\GroupStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\GroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $due_day Last day to pay (1 to 7) in the month after the one the fee covers; monthly fees only.
  * @property CarbonInterface $starts_on First day of the term; sessions are prepared from here.
  * @property int $term_months Length of the term. Sessions stop at the end of it until the teacher renews it.
+ * @property GroupStatus $status Only active groups count in the plan's limit, get sessions and get monthly fees.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string|null $next_session_date Set by the groups index query (withMin).
@@ -35,6 +37,15 @@ class Group extends Model
 {
     /** @use HasFactory<GroupFactory> */
     use BelongsToOrganization, HasFactory;
+
+    /**
+     * A new group is active before it is read back from the database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'active',
+    ];
 
     /**
      * @return array<string, string>
@@ -47,6 +58,7 @@ class Group extends Model
             'due_day' => 'integer',
             'starts_on' => 'date',
             'term_months' => 'integer',
+            'status' => GroupStatus::class,
         ];
     }
 
@@ -56,6 +68,11 @@ class Group extends Model
     public function endsOn(): CarbonInterface
     {
         return $this->starts_on->toImmutable()->addMonthsNoOverflow($this->term_months)->subDay();
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === GroupStatus::ACTIVE;
     }
 
     /**

@@ -43,3 +43,11 @@ export type CenterAccess = {
     retention_months: number;
     whatsapp: { number: string; url: string };
 };
+
+/** How much of one plan limit the center uses; an empty limit means unlimited. */
+export type PlanUsage = {
+    plan_name: string | null;
+    used: number;
+    limit: number | null;
+    reached: boolean;
+};

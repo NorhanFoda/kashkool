@@ -3,12 +3,14 @@ import { Head } from '@inertiajs/vue3';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupForm from '@/components/groups/GroupForm.vue';
 import Heading from '@/components/Heading.vue';
+import PlanUsageNotice from '@/components/subscriptions/PlanUsageNotice.vue';
 import { create, index } from '@/routes/groups';
-import type { Option } from '@/types';
+import type { Option, PlanUsage } from '@/types';
 
 defineProps<{
     weekdays: Option<number>[];
     feeTypes: Option<string>[];
+    usage: PlanUsage;
 }>();
 
 defineOptions({
@@ -29,6 +31,8 @@ defineOptions({
             title="مجموعة جديدة"
             description="حدد المادة والمواعيد الأسبوعية، والحصص هتتجهز تلقائياً."
         />
+
+        <PlanUsageNotice class="mb-6" :usage="usage" unit="مجموعة نشطة" />
 
         <GroupForm
             :form-props="GroupController.store.form()"

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Students;
 
 use App\Models\Guardian;
 use App\Rules\Students\GroupExists;
+use App\Rules\Students\GroupIsActive;
 use App\Rules\Students\GuardianNamesMatch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -67,7 +68,7 @@ class StudentRequest extends FormRequest
         }
 
         return [
-            'group_id' => ['nullable', 'integer', new GroupExists],
+            'group_id' => ['nullable', 'integer', new GroupExists, new GroupIsActive],
             'custom_fee' => ['nullable', 'numeric', 'min:0', 'max:100000', 'decimal:0,2'],
         ];
     }

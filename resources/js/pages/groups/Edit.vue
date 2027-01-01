@@ -202,7 +202,7 @@ defineOptions({
             </ul>
         </section>
 
-        <section class="grid gap-3">
+        <section v-if="group.status === 'active'" class="grid gap-3">
             <Heading
                 variant="small"
                 title="إضافة حصة لمرة واحدة"

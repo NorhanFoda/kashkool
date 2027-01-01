@@ -69,6 +69,7 @@ Route::middleware(['auth', 'tenant', 'subscribed'])->group(function () {
 
     // Groups, and the sessions added to or changed inside one group.
     Route::resource('groups', GroupController::class);
+    Route::patch('groups/{group}/status', [GroupController::class, 'toggleStatus'])->name('groups.status');
     Route::prefix('groups/{group}/sessions')->name('groups.sessions.')->controller(GroupSessionController::class)->group(function () {
         Route::post('/', 'store')->name('store');
         Route::patch('{classSession}/cancel', 'cancel')->scopeBindings()->name('cancel');

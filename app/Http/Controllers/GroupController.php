@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Actions\Groups\DeleteGroup;
 use App\Actions\Groups\SaveGroup;
+use App\Actions\Groups\ToggleGroupStatus;
 use App\Enums\FeeType;
+use App\Enums\PlanLimit;
 use App\Enums\Weekday;
 use App\Http\Requests\Groups\GroupRequest;
 use App\Http\Requests\Groups\ShowGroupRequest;
@@ -18,22 +20,28 @@ use App\Queries\Groups\GroupSessionsQuery;
 use App\Queries\Groups\GroupStudentsQuery;
 use App\Queries\Groups\ListGroupsQuery;
 use App\Queries\Groups\UpcomingSessionsQuery;
+use App\Queries\Subscriptions\PlanUsageQuery;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class GroupController extends Controller
 {
-    public function index(ListGroupsQuery $listGroups): Response
+    public function index(Request $request, ListGroupsQuery $listGroups, PlanUsageQuery $planUsage): Response
     {
         return Inertia::render('groups/Index', [
             'groups' => GroupResource::collection($listGroups())->resolve(),
+            'usage' => $planUsage((int) $request->user()?->organization_id, PlanLimit::GROUPS),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request, PlanUsageQuery $planUsage): Response
     {
-        return Inertia::render('groups/Create', $this->formOptions());
+        return Inertia::render('groups/Create', [
+            ...$this->formOptions(),
+            'usage' => $planUsage((int) $request->user()?->organization_id, PlanLimit::GROUPS),
+        ]);
     }
 
     public function store(GroupRequest $request, SaveGroup $saveGroup): RedirectResponse
@@ -82,6 +90,18 @@ class GroupController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('groups.updated')]);
 
         return to_route('groups.index');
+    }
+
+    public function toggleStatus(Group $group, ToggleGroupStatus $toggleStatus): RedirectResponse
+    {
+        $toggleStatus->handle($group);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __($group->isActive() ? 'groups.activated' : 'groups.deactivated'),
+        ]);
+
+        return back();
     }
 
     public function destroy(Group $group, DeleteGroup $deleteGroup): RedirectResponse

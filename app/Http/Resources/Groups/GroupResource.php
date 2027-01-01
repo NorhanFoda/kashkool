@@ -23,6 +23,8 @@ class GroupResource extends JsonResource
             'name' => $this->name,
             'subject' => $this->subject,
             'level' => $this->level,
+            'status' => $this->status->value,
+            'status_label' => $this->status->label(),
             'fee_type' => $this->fee_type->value,
             'fee_type_label' => $this->fee_type->label(),
             'fee_amount' => $this->fee_amount / 100,

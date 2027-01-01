@@ -22,6 +22,10 @@ return [
         'expired' => 'Expired',
         'cancelled' => 'Cancelled',
     ],
+    'group_status' => [
+        'active' => 'Active',
+        'inactive' => 'Stopped',
+    ],
     'student_status' => [
         'active' => 'Active',
         'inactive' => 'Inactive',

@@ -22,6 +22,10 @@ return [
         'expired' => 'منتهي',
         'cancelled' => 'ملغي',
     ],
+    'group_status' => [
+        'active' => 'نشطة',
+        'inactive' => 'موقوفة',
+    ],
     'student_status' => [
         'active' => 'نشط',
         'inactive' => 'غير نشط',

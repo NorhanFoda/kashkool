@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('phone', 20)->nullable();
             $table->string('plan', 30)->default('basic');
             $table->json('settings')->nullable();
+            // The super admin keeps a trial-only center's data through this day (a plain day, no time).
+            $table->date('deletion_exempt_until')->nullable();
             $table->timestamps();
         });
     }

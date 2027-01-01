@@ -126,6 +126,10 @@ function hasAttendance(session: GroupSession): boolean {
 
                 <dl class="grid gap-1 text-sm" data-test="group-details">
                     <div class="flex justify-between gap-2">
+                        <dt class="text-muted-foreground">الحالة</dt>
+                        <dd>{{ group.status_label }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
                         <dt class="text-muted-foreground">الرسوم</dt>
                         <dd>
                             {{ group.fee_amount }} جنيه ·

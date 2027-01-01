@@ -2,7 +2,9 @@
 
 namespace App\Actions\Groups;
 
+use App\Actions\Subscriptions\EnsureWithinPlanLimit;
 use App\Enums\FeeType;
+use App\Enums\PlanLimit;
 use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
 use App\Models\Group;
@@ -13,10 +15,14 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Creates or updates a group together with its weekly slots, then keeps its sessions in line.
+ * A new group needs a free place in the plan's group limit.
  */
 class SaveGroup
 {
-    public function __construct(private readonly GenerateSessions $generateSessions) {}
+    public function __construct(
+        private readonly GenerateSessions $generateSessions,
+        private readonly EnsureWithinPlanLimit $ensureWithinLimit,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  Validated data.
@@ -24,6 +30,10 @@ class SaveGroup
     public function handle(Group $group, array $data): Group
     {
         return DB::transaction(function () use ($group, $data): Group {
+            if (! $group->exists) {
+                $this->ensureWithinLimit->handle(PlanLimit::GROUPS);
+            }
+
             $group->fill($this->groupAttributes($data))->save();
 
             $slots = $this->normalizeSlots($data['schedules']);

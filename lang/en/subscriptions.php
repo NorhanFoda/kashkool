@@ -16,6 +16,10 @@ return [
     'not_suspended' => 'The center is not suspended.',
     'whatsapp_text' => 'I own ":center" and I want to subscribe to Kashkool.',
     'invalid_plan' => 'Choose an active plan.',
+    'limit_reached' => [
+        'students' => 'You reached the limit of the ":plan" plan: :limit active students. Stop a student who no longer attends, or move to a bigger plan to add or turn on more.',
+        'groups' => 'You reached the limit of the ":plan" plan: :limit active groups. Stop a group that no longer runs, or move to a bigger plan to add or turn on more.',
+    ],
     'attributes' => [
         'plan' => 'plan',
         'starts_on' => 'start date',
