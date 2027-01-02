@@ -15,6 +15,6 @@ final class ActivePlansQuery
      */
     public function __invoke(): Collection
     {
-        return Plan::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        return Plan::query()->with('runningDiscount')->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
     }
 }

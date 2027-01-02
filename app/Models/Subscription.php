@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
 use App\Concerns\HasFilter;
+use App\Concerns\StoresPlainDates;
 use App\Enums\SubscriptionStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\SubscriptionFactory;
@@ -23,8 +24,10 @@ use Illuminate\Support\Carbon;
  * @property int $organization_id
  * @property int $plan_id
  * @property SubscriptionStatus $status Stored: trial, active or cancelled. See displayStatus().
- * @property int $price Piasters, copied from the plan when the period was created.
+ * @property int $price Piasters, copied from the plan or its discount when the period was created.
  * @property int|null $billing_day Day of the month the first paid period started on; empty for a trial.
+ * @property int|null $discount_id The discount the period was priced with.
+ * @property CarbonImmutable|null $discount_ends_at A renewal that starts before this day keeps the discount price.
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
  * @property Carbon|null $cancelled_at
@@ -32,11 +35,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['organization_id', 'plan_id', 'status', 'price', 'billing_day', 'starts_at', 'ends_at', 'cancelled_at', 'notes'])]
+#[Fillable(['organization_id', 'plan_id', 'status', 'price', 'billing_day', 'discount_id', 'discount_ends_at', 'starts_at', 'ends_at', 'cancelled_at', 'notes'])]
 class Subscription extends Model
 {
     /** @use HasFactory<SubscriptionFactory> */
-    use BelongsToOrganization, HasFactory, HasFilter;
+    use BelongsToOrganization, HasFactory, HasFilter, StoresPlainDates;
 
     /**
      * The filters of the subscriptions list; each name is a filter<Name> scope (search comes from HasFilter).
@@ -66,8 +69,7 @@ class Subscription extends Model
     }
 
     /**
-     * The first day of the period. Stored as a plain Y-m-d string (the date cast would store a time too, and a
-     * string comparison with a plain date would then be wrong on SQLite).
+     * The first day of the period, stored as a plain day (see StoresPlainDates).
      *
      * @return Attribute<CarbonImmutable, string|Carbon|CarbonImmutable>
      */
@@ -87,14 +89,15 @@ class Subscription extends Model
     }
 
     /**
-     * @return Attribute<CarbonImmutable, string|Carbon|CarbonImmutable>
+     * Empty when the period has no discount. Stored like starts_at.
+     *
+     * @return Attribute<CarbonImmutable|null, string|Carbon|CarbonImmutable|null>
      */
-    private function dateOnly(): Attribute
+    protected function discountEndsAt(): Attribute
     {
         return Attribute::make(
-            // Immutable on purpose: addDays() on a cached mutable date would change the stored value.
-            get: fn (string $value): CarbonImmutable => CarbonImmutable::parse($value)->startOfDay(),
-            set: fn (string|Carbon|CarbonImmutable $value): string => CarbonImmutable::parse($value)->toDateString(),
+            get: fn (?string $value): ?CarbonImmutable => $value === null ? null : CarbonImmutable::parse($value)->startOfDay(),
+            set: fn (string|Carbon|CarbonImmutable|null $value): ?string => $value === null ? null : CarbonImmutable::parse($value)->toDateString(),
         );
     }
 

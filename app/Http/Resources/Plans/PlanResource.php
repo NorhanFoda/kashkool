@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Plans;
 
+use App\Http\Resources\Discounts\RunningDiscountResource;
 use App\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,6 +28,7 @@ class PlanResource extends JsonResource
             'is_active' => $this->is_active,
             'is_default' => $this->is_default,
             'sort_order' => $this->sort_order,
+            'discount' => $this->whenLoaded('runningDiscount', fn (): array => RunningDiscountResource::make($this->runningDiscount)->resolve()),
         ];
     }
 }

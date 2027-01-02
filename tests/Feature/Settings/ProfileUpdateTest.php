@@ -91,8 +91,8 @@ test('email verification status is unchanged when the email address is unchanged
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
-test('user can delete their account', function () {
-    $user = User::factory()->create();
+test('an assistant can delete their account', function () {
+    $user = User::factory()->assistant()->create();
 
     $response = $this
         ->actingAs($user)
@@ -109,7 +109,7 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->assistant()->create();
 
     $response = $this
         ->actingAs($user)
@@ -123,4 +123,15 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('an owner cannot delete their account', function () {
+    $owner = User::factory()->create();
+
+    $this
+        ->actingAs($owner)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertForbidden();
+
+    expect($owner->fresh())->not->toBeNull();
 });

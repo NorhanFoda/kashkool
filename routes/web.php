@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\OrganizationSuspensionController;
 use App\Http\Controllers\Admin\OrganizationTrialController;
 use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\PlanDiscountController;
 use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChargeController;
@@ -32,12 +33,15 @@ use App\Http\Controllers\SubscriptionLockedController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+// No marketing page yet: visitors go to the login page, and a logged-in user is sent on to the dashboard from there.
+Route::get('/', fn () => to_route('login'))->name('home');
 
 // The platform administration: only the super admin (the owner of the product) enters.
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('index');
     Route::resource('plans', PlanController::class)->except('show');
+    Route::resource('discounts', PlanDiscountController::class)->except(['show', 'destroy']);
+    Route::patch('discounts/{discount}/status', [PlanDiscountController::class, 'toggleStatus'])->name('discounts.status');
     Route::resource('organizations', OrganizationController::class)->only(['index', 'show']);
     Route::post('organizations/{organization}/subscriptions', [SubscriptionController::class, 'store'])->name('organizations.subscriptions.store');
     Route::put('organizations/{organization}/trial', [OrganizationTrialController::class, 'update'])->name('organizations.trial.update');

@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { discountMonths } from '@/lib/discounts';
 import { formatMoney } from '@/lib/money';
 import { create, destroy, edit, index } from '@/routes/admin/plans';
 import type { Plan } from '@/types';
@@ -64,6 +65,15 @@ function limit(value: number | null): string {
                     <span class="text-sm text-muted-foreground">
                         {{ formatMoney(plan.price) }} في الشهر · تجربة
                         {{ plan.trial_days }} يوم
+                    </span>
+                    <span
+                        v-if="plan.discount"
+                        class="text-sm font-medium text-primary"
+                        data-test="plan-discount"
+                    >
+                        خصم شغّال: {{ formatMoney(plan.discount.price) }}
+                        {{ discountMonths(plan.discount.months) }}، لحد
+                        {{ plan.discount.ends_at }}
                     </span>
                     <span class="text-sm text-muted-foreground">
                         طلاب: {{ limit(plan.student_limit) }} · مجموعات:

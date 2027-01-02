@@ -24,7 +24,7 @@ defineOptions({
 <template>
     <Head title="امتحان جديد" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             title="امتحان جديد"
             description="اختار المجموعة وحدد الدرجة النهائية، وبعد الحفظ تسجّل درجات الطلاب."

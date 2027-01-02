@@ -19,7 +19,7 @@ defineOptions({
 <template>
     <Head :title="plan.name" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             :title="plan.name"
             description="تغيير السعر مبيأثرش على الاشتراكات الحالية."

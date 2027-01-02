@@ -14,6 +14,7 @@ import {
     Users,
     ReceiptText,
     ShieldCheck,
+    Tag,
     UserCog,
     UsersRound,
     Wallet,
@@ -35,6 +36,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import { index as deletionsIndex } from '@/routes/admin/deletions';
+import { index as discountsIndex } from '@/routes/admin/discounts';
 import { index as notificationsIndex } from '@/routes/admin/notifications';
 import { index as organizationsIndex } from '@/routes/admin/organizations';
 import { index as plansIndex } from '@/routes/admin/plans';
@@ -135,6 +137,11 @@ const adminNavItems = computed<NavItem[]>(() => [
         title: 'الباقات',
         href: plansIndex(),
         icon: ReceiptText,
+    },
+    {
+        title: 'الخصومات',
+        href: discountsIndex(),
+        icon: Tag,
     },
     {
         title: 'الاشتراكات',

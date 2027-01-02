@@ -1,6 +1,7 @@
 export * from './auth';
 export * from './dashboard';
 export * from './deletions';
+export * from './discounts';
 export * from './exams';
 export * from './groups';
 export * from './messages';

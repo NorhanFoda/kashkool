@@ -17,7 +17,7 @@ defineOptions({
 <template>
     <Head title="باقة جديدة" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             title="باقة جديدة"
             description="السعر بالجنيه في الشهر، وحد فاضي معناه من غير حد."

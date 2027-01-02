@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Plans;
 
 use App\Models\Plan;
+use App\Rules\Discounts\AboveActiveDiscounts;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -29,7 +30,7 @@ class PlanRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('plans', 'name')->ignore($plan?->id)],
             'description' => ['nullable', 'string', 'max:500'],
-            'price' => ['required', 'numeric', 'min:0', 'max:1000000', 'decimal:0,2'],
+            'price' => ['required', 'numeric', 'min:0', 'max:1000000', 'decimal:0,2', ...($plan === null ? [] : [new AboveActiveDiscounts($plan->id)])],
             'trial_days' => ['required', 'integer', 'between:0,365'],
             'student_limit' => ['nullable', 'integer', 'between:1,100000'],
             'group_limit' => ['nullable', 'integer', 'between:1,100000'],

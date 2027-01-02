@@ -49,7 +49,7 @@ function remove(member: TeamMember): void {
 <template>
     <Head title="الفريق" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4">
         <Heading
             class="mb-0"
             title="الفريق"
@@ -85,11 +85,11 @@ function remove(member: TeamMember): void {
         </ul>
 
         <form
-            class="flex flex-col gap-4 rounded-md border p-4"
+            class="grid items-start gap-5 border border-t-4 border-t-primary bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-3"
             data-test="assistant-form"
             @submit.prevent="addAssistant"
         >
-            <h2 class="font-medium">إضافة مساعد</h2>
+            <h2 class="col-span-full font-medium">إضافة مساعد</h2>
 
             <div class="grid gap-2">
                 <Label for="name" required>الاسم</Label>
@@ -144,6 +144,7 @@ function remove(member: TeamMember): void {
 
             <Button
                 type="submit"
+                class="col-span-full w-full sm:w-fit"
                 :disabled="form.processing"
                 data-test="add-assistant"
             >

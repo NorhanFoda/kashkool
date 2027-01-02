@@ -11,8 +11,8 @@ import { email } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'نسيت كلمة المرور',
+        description: 'اكتب بريدك الإلكتروني وهنبعت لك رابط تغيير كلمة المرور',
     },
 });
 
@@ -22,7 +22,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head title="نسيت كلمة المرور" />
 
     <div
         v-if="status"
@@ -34,10 +34,12 @@ defineProps<{
     <div class="space-y-6">
         <Form v-bind="email.form()" v-slot="{ errors, processing }">
             <div class="grid gap-2">
-                <Label for="email" required>Email address</Label>
+                <Label for="email" required>البريد الإلكتروني</Label>
                 <Input
                     id="email"
                     type="email"
+                    dir="ltr"
+                    class="text-start"
                     name="email"
                     autocomplete="off"
                     v-focus
@@ -53,14 +55,14 @@ defineProps<{
                     data-test="email-password-reset-link-button"
                 >
                     <Spinner v-if="processing" />
-                    Email password reset link
+                    ابعت رابط تغيير كلمة المرور
                 </Button>
             </div>
         </Form>
 
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+        <div class="text-center text-sm text-muted-foreground">
+            <span>أو ارجع لصفحة </span>
+            <TextLink :href="login()">تسجيل الدخول</TextLink>
         </div>
     </div>
 </template>

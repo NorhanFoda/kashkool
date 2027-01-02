@@ -50,6 +50,12 @@ return [
         'session_change' => 'تغيير حصة',
         'monthly_report' => 'تقرير شهري',
     ],
+    'discount_status' => [
+        'running' => 'شغّال',
+        'upcoming' => 'لسه مابدأش',
+        'ended' => 'خلص',
+        'stopped' => 'متوقف',
+    ],
     'message_status' => [
         'prepared' => 'جاهزة',
         'opened' => 'اتفتح واتساب',

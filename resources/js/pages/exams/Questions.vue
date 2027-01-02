@@ -105,7 +105,7 @@ function remove(item: ExamQuestion): void {
 <template>
     <Head :title="`ورقة ${exam.title}`" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
             <Heading
                 class="mb-0"

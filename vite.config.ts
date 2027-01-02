@@ -15,6 +15,11 @@ export default defineConfig({
                 bunny('Tajawal', {
                     weights: [400, 500, 700],
                 }),
+                // Handwriting of the notebook titles on the dashboard.
+                bunny('Aref Ruqaa', {
+                    weights: [400],
+                    subsets: ['arabic', 'latin'],
+                }),
             ],
         }),
         inertia(),

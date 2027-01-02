@@ -3,9 +3,11 @@ import { router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import SubscriptionStatusBadge from '@/components/subscriptions/SubscriptionStatusBadge.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { discountMonths } from '@/lib/discounts';
 import { formatMoney } from '@/lib/money';
 import { update as updateTrial } from '@/routes/admin/organizations/trial';
 import { store } from '@/routes/admin/organizations/subscriptions';
@@ -47,6 +49,27 @@ const assignForm = useForm({
             '',
     ),
     starts_on: today,
+});
+
+// Discounts are for centers that never had a paid month (a cancelled one was a mistake).
+const isNewSubscriber = computed(
+    () =>
+        !props.subscriptions.some(
+            (period) => !period.is_trial && period.status !== 'cancelled',
+        ),
+);
+const assignPrice = computed(() => {
+    const plan = props.plans.find(
+        (option) => String(option.value) === assignForm.plan_id,
+    );
+
+    if (!plan) {
+        return null;
+    }
+
+    return plan.discount && isNewSubscriber.value
+        ? `المطلوب: ${formatMoney(plan.discount.price)} في الشهر ${discountMonths(plan.discount.months)}، وبعدها ${formatMoney(plan.price)}.`
+        : `المطلوب: ${formatMoney(plan.price)} في الشهر.`;
 });
 
 const trialForm = useForm({ days: '14' });
@@ -128,7 +151,7 @@ function cancelCurrent(): void {
                 class="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
                 data-test="subscription-period"
             >
-                <span class="flex items-center gap-2">
+                <span class="flex flex-wrap items-center gap-2">
                     <SubscriptionStatusBadge
                         :status="period.status"
                         :label="period.status_label"
@@ -137,6 +160,12 @@ function cancelCurrent(): void {
                     <span class="text-muted-foreground">{{
                         formatMoney(period.price)
                     }}</span>
+                    <Badge
+                        v-if="period.discount_ends_at"
+                        variant="outline"
+                        data-test="period-discount"
+                        >بسعر الخصم لحد {{ period.discount_ends_at }}</Badge
+                    >
                 </span>
                 <span class="flex items-center gap-2">
                     <Button
@@ -219,6 +248,13 @@ function cancelCurrent(): void {
                         {{ plan.label }}
                     </option>
                 </select>
+                <p
+                    v-if="assignPrice"
+                    class="text-sm text-muted-foreground"
+                    data-test="assign-price"
+                >
+                    {{ assignPrice }}
+                </p>
                 <InputError :message="assignForm.errors.plan_id" />
             </div>
             <div class="grid gap-2">

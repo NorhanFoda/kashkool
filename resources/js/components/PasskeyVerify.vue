@@ -49,8 +49,8 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
                 <KeyRound v-else class="h-4 w-4" />
                 {{
                     isLoading
-                        ? (props.loadingLabel ?? 'Authenticating...')
-                        : (props.label ?? 'Sign in with a passkey')
+                        ? (props.loadingLabel ?? 'جاري التحقق...')
+                        : (props.label ?? 'الدخول بمفتاح المرور')
                 }}
             </Button>
 
@@ -64,8 +64,8 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
                 <Separator class="w-full" />
             </div>
             <div class="relative flex justify-center text-xs uppercase">
-                <span class="bg-background px-2 text-muted-foreground">
-                    {{ props.separator ?? 'Or continue with email' }}
+                <span class="bg-card px-2 text-muted-foreground">
+                    {{ props.separator ?? 'أو بالبريد الإلكتروني' }}
                 </span>
             </div>
         </div>

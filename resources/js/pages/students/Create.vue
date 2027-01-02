@@ -25,7 +25,7 @@ defineOptions({
 <template>
     <Head title="طالب جديد" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             title="طالب جديد"
             description="بيانات الطالب وأولياء أمره، وتقدر تشتركه في مجموعة على طول."

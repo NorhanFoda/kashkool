@@ -23,7 +23,7 @@ defineOptions({
 <template>
     <Head title="تعديل الامتحان" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             title="تعديل الامتحان"
             description="لو غيرت الاسم أو التاريخ، الرسائل اللي لسه ما اتفتحتش بتتحدث."

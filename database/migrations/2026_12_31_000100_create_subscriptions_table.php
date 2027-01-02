@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('status', 20); // trial, active, cancelled (expired is derived from ends_at)
             $table->unsignedBigInteger('price')->default(0); // piasters, copied from the plan when the period is created
             $table->unsignedTinyInteger('billing_day')->nullable(); // day of the month the first paid period started on; empty for a trial
+            $table->foreignId('discount_id')->nullable()->constrained('plan_discounts'); // the discount this period was priced with
+            $table->date('discount_ends_at')->nullable(); // a renewal that starts before this day keeps the discount price
             $table->date('starts_at');
             $table->date('ends_at');
             $table->timestamp('cancelled_at')->nullable();

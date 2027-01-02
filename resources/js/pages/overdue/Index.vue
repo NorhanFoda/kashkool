@@ -83,7 +83,7 @@ function sendReminder(charge: OverdueCharge): void {
 <template>
     <Head title="المتأخرات" />
 
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4">
         <Heading
             class="mb-0"
             title="المتأخرات"

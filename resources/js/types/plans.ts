@@ -1,3 +1,5 @@
+import type { RunningDiscount } from './discounts';
+
 export type Plan = {
     id: number;
     name: string;
@@ -9,4 +11,5 @@ export type Plan = {
     is_active: boolean;
     is_default: boolean;
     sort_order: number;
+    discount?: RunningDiscount | null;
 };

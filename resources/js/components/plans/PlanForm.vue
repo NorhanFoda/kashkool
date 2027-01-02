@@ -41,23 +41,25 @@ function submit(): void {
 
 <template>
     <form
-        class="flex flex-col gap-5"
+        class="flex flex-col gap-5 border border-t-4 border-t-primary bg-card p-4 shadow-sm sm:p-6 lg:p-8"
         data-test="plan-form"
         @submit.prevent="submit"
     >
-        <div class="grid gap-2">
-            <Label for="name" required>اسم الباقة</Label>
-            <Input id="name" v-model="form.name" />
-            <InputError :message="form.errors.name" />
+        <div class="grid items-start gap-5 lg:grid-cols-2">
+            <div class="grid gap-2">
+                <Label for="name" required>اسم الباقة</Label>
+                <Input id="name" v-model="form.name" />
+                <InputError :message="form.errors.name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="description">الوصف</Label>
+                <Input id="description" v-model="form.description" />
+                <InputError :message="form.errors.description" />
+            </div>
         </div>
 
-        <div class="grid gap-2">
-            <Label for="description">الوصف</Label>
-            <Input id="description" v-model="form.description" />
-            <InputError :message="form.errors.description" />
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div class="grid gap-2">
                 <Label for="price" required>السعر الشهري (جنيه)</Label>
                 <Input

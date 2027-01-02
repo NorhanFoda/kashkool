@@ -109,7 +109,7 @@ arch('global scopes implement the Scope contract')
     ->expect('App\Models\Scopes\Global')
     ->toImplement(Scope::class);
 
-// Organization is the tenant itself, User is not a scoped tenant row, Plan is global product data and the admin
+// Organization is the tenant itself, User is not a scoped tenant row, plans and discounts are global product data and the admin
 // notifications and platform settings are the platform owner's own, so all are exempt.
 arch('every tenant model is isolated by organization')
     ->expect('App\Models')
@@ -118,6 +118,7 @@ arch('every tenant model is isolated by organization')
         'App\Models\Organization',
         'App\Models\User',
         'App\Models\Plan',
+        'App\Models\PlanDiscount',
         'App\Models\AdminNotification',
         'App\Models\PlatformSetting',
         'App\Models\Scopes',

@@ -31,9 +31,9 @@ const today = new Date().toLocaleDateString('en-CA', {
     <Form
         v-bind="formProps"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-6 border border-t-4 border-t-primary bg-card p-4 shadow-sm sm:p-6 lg:p-8"
     >
-        <div v-if="groups" class="grid gap-2">
+        <div v-if="groups" class="grid gap-2 lg:w-1/2">
             <Label for="group_id" required>المجموعة</Label>
             <select
                 id="group_id"
@@ -58,22 +58,21 @@ const today = new Date().toLocaleDateString('en-CA', {
             المجموعة: {{ exam?.group_name }}
         </p>
 
-        <div class="grid gap-2">
-            <Label for="title" required>اسم الامتحان</Label>
-            <Input
-                id="title"
-                name="title"
-                type="text"
-                required
-                maxlength="120"
-                :default-value="exam?.title"
-                placeholder="مثال: امتحان الشهر الأول"
-                data-test="exam-title"
-            />
-            <InputError :message="errors.title" />
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-2 sm:col-span-2">
+                <Label for="title" required>اسم الامتحان</Label>
+                <Input
+                    id="title"
+                    name="title"
+                    type="text"
+                    required
+                    maxlength="120"
+                    :default-value="exam?.title"
+                    placeholder="مثال: امتحان الشهر الأول"
+                    data-test="exam-title"
+                />
+                <InputError :message="errors.title" />
+            </div>
             <div class="grid gap-2">
                 <Label for="date" required>تاريخ الامتحان</Label>
                 <Input
@@ -103,7 +102,12 @@ const today = new Date().toLocaleDateString('en-CA', {
             </div>
         </div>
 
-        <Button type="submit" :disabled="processing" data-test="save-exam">
+        <Button
+            type="submit"
+            class="w-full sm:w-fit"
+            :disabled="processing"
+            data-test="save-exam"
+        >
             <Spinner v-if="processing" />
             {{ submitLabel }}
         </Button>

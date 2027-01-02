@@ -15,6 +15,6 @@ final class ListPlansQuery
      */
     public function __invoke(): Collection
     {
-        return Plan::query()->orderBy('sort_order')->orderBy('id')->get();
+        return Plan::query()->with('runningDiscount')->orderBy('sort_order')->orderBy('id')->get();
     }
 }

@@ -16,7 +16,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Profile settings',
+                title: 'بياناتي',
                 href: edit(),
             },
         ],
@@ -28,24 +28,24 @@ const user = computed(() => page.props.auth.user);
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head title="بياناتي" />
 
-    <h1 class="sr-only">Profile settings</h1>
+    <h1 class="sr-only">بياناتي</h1>
 
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
-            title="Profile"
-            description="Update your name and email address"
+            title="بياناتي"
+            description="غيّر اسمك وبريدك الإلكتروني"
         />
 
         <Form
             v-bind="ProfileController.update.form()"
-            class="space-y-6"
+            class="grid items-start gap-6 md:grid-cols-2"
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name" required>Name</Label>
+                <Label for="name" required>الاسم</Label>
                 <Input
                     id="name"
                     class="mt-1 block w-full"
@@ -53,13 +53,13 @@ const user = computed(() => page.props.auth.user);
                     :default-value="user.name"
                     required
                     autocomplete="name"
-                    placeholder="Full name"
+                    placeholder="الاسم بالكامل"
                 />
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email" required>Email address</Label>
+                <Label for="email" required>البريد الإلكتروني</Label>
                 <Input
                     id="email"
                     type="email"
@@ -68,20 +68,24 @@ const user = computed(() => page.props.auth.user);
                     :default-value="user.email"
                     required
                     autocomplete="username"
-                    placeholder="Email address"
+                    placeholder="email@example.com"
+                    dir="ltr"
                 />
                 <InputError class="mt-2" :message="errors.email" />
             </div>
 
-            <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
+            <div
+                class="col-span-full"
+                v-if="page.props.mustVerifyEmail && !user.email_verified_at"
+            >
                 <p class="-mt-4 text-sm text-muted-foreground">
-                    Your email address is unverified.
+                    بريدك الإلكتروني لسه متأكدش.
                     <Link
                         :href="send()"
                         as="button"
                         class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                     >
-                        Click here to re-send the verification email.
+                        ابعت رابط التأكيد تاني.
                     </Link>
                 </p>
 
@@ -89,17 +93,18 @@ const user = computed(() => page.props.auth.user);
                     v-if="page.props.status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-green-600"
                 >
-                    A new verification link has been sent to your email address.
+                    بعتنا رابط تأكيد جديد على بريدك.
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="col-span-full flex items-center gap-4">
                 <Button :disabled="processing" data-test="update-profile-button"
-                    >Save</Button
+                    >حفظ</Button
                 >
             </div>
         </Form>
     </div>
 
-    <DeleteUser />
+    <!-- An owner cannot delete the account: the center would be left without an owner. -->
+    <DeleteUser v-if="user.role !== 'owner'" />
 </template>

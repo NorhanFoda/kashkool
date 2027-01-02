@@ -1,3 +1,5 @@
+import type { RunningDiscount } from './discounts';
+
 export type SubscriptionStatus = 'trial' | 'active' | 'expired' | 'cancelled';
 
 export type Subscription = {
@@ -8,6 +10,7 @@ export type Subscription = {
     status_label: string;
     is_trial: boolean;
     price: number;
+    discount_ends_at: string | null;
     starts_at: string;
     ends_at: string;
 };
@@ -16,6 +19,8 @@ export type PlanOption = {
     value: number;
     label: string;
     is_default: boolean;
+    price: number;
+    discount: RunningDiscount | null;
 };
 
 export type CenterLockReason =

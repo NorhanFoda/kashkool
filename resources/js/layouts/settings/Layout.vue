@@ -13,15 +13,15 @@ import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'بياناتي',
         href: editProfile(),
     },
     {
-        title: 'Security',
+        title: 'الأمان',
         href: editSecurity(),
     },
     {
-        title: 'Appearance',
+        title: 'المظهر',
         href: editAppearance(),
     },
     {
@@ -36,15 +36,15 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 <template>
     <div class="px-4 py-6">
         <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
+            title="الإعدادات"
+            description="بيانات حسابك وطريقة الدخول وشكل السيستم"
         />
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
+        <div class="flex flex-col lg:flex-row lg:gap-12">
             <aside class="w-full max-w-xl lg:w-48">
                 <nav
                     class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Settings"
+                    aria-label="الإعدادات"
                 >
                     <Button
                         v-for="item in sidebarNavItems"
@@ -66,8 +66,8 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="min-w-0 flex-1">
+                <section class="max-w-5xl space-y-12">
                     <slot />
                 </section>
             </div>

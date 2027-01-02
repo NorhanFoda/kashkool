@@ -26,7 +26,7 @@ defineOptions({
 <template>
     <Head title="مجموعة جديدة" />
 
-    <div class="mx-auto w-full max-w-2xl p-4">
+    <div class="mx-auto w-full max-w-6xl p-4">
         <Heading
             title="مجموعة جديدة"
             description="حدد المادة والمواعيد الأسبوعية، والحصص هتتجهز تلقائياً."

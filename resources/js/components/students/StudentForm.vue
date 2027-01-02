@@ -205,9 +205,9 @@ function removeGuardian(position: number): void {
     <Form
         v-bind="formProps"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-6 border border-t-4 border-t-primary bg-card p-4 shadow-sm sm:p-6 lg:p-8"
     >
-        <div class="grid gap-2">
+        <div class="grid gap-2 lg:w-1/2">
             <Label for="name" required>اسم الطالب</Label>
             <Input
                 id="name"

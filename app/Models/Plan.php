@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -53,5 +54,20 @@ class Plan extends Model
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * The discount a center gets when it subscribes today. There is at most one: discounts of a plan never overlap.
+     *
+     * @return HasOne<PlanDiscount, $this>
+     */
+    public function runningDiscount(): HasOne
+    {
+        $today = today()->toDateString();
+
+        return $this->hasOne(PlanDiscount::class)
+            ->where('is_active', true)
+            ->where('starts_at', '<=', $today)
+            ->where('ends_at', '>=', $today);
     }
 }

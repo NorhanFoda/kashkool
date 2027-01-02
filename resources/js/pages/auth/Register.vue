@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 import type { Plan } from '@/types';
+import { discountMonths } from '@/lib/discounts';
 import { formatMoney } from '@/lib/money';
 
 const props = defineProps<{
@@ -38,6 +39,7 @@ defineOptions({
     layout: {
         title: 'إنشاء حساب جديد',
         description: 'سجّل مركزك أو حسابك كمدرس لتبدأ في إدارة المجموعات والطلاب',
+        wide: true,
     },
 });
 </script>
@@ -51,7 +53,7 @@ defineOptions({
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
-        <div class="grid gap-6">
+        <div class="grid items-start gap-6 md:grid-cols-2">
             <div class="grid gap-2">
                 <Label for="organization_name" required>اسم المركز</Label>
                 <Input
@@ -126,7 +128,7 @@ defineOptions({
                 <InputError :message="errors.phone" />
             </div>
 
-            <div class="grid gap-2">
+            <div class="grid gap-2 md:col-span-2">
                 <Label for="email" required>البريد الإلكتروني</Label>
                 <Input
                     id="email"
@@ -174,7 +176,7 @@ defineOptions({
 
             <fieldset
                 v-if="orderedPlans.length > 0"
-                class="grid gap-2"
+                class="grid gap-2 md:col-span-2 md:grid-cols-2"
                 data-test="plan-picker"
             >
                 <legend class="text-sm leading-none font-medium">
@@ -199,9 +201,28 @@ defineOptions({
                     >
                         <span class="flex items-center justify-between gap-2">
                             <span class="font-medium">{{ plan.name }}</span>
-                            <span class="font-medium"
-                                >{{ formatMoney(plan.price) }} / شهر</span
+                            <span class="font-medium">
+                                <s
+                                    v-if="plan.discount"
+                                    class="font-normal text-muted-foreground"
+                                    >{{ formatMoney(plan.price) }}</s
+                                >
+                                {{
+                                    formatMoney(
+                                        plan.discount?.price ?? plan.price,
+                                    )
+                                }}
+                                / شهر</span
                             >
+                        </span>
+                        <span
+                            v-if="plan.discount"
+                            class="font-medium text-primary"
+                            data-test="plan-discount"
+                        >
+                            خصم {{ discountMonths(plan.discount.months) }} لو
+                            فعّلت اشتراكك لحد {{ plan.discount.ends_at }}، وبعدها
+                            {{ formatMoney(plan.price) }}.
                         </span>
                         <span class="text-muted-foreground">
                             {{ students(plan) }}
@@ -217,12 +238,12 @@ defineOptions({
                         >
                     </span>
                 </label>
-                <InputError :message="errors.plan_id" />
+                <InputError class="md:col-span-2" :message="errors.plan_id" />
             </fieldset>
 
             <Button
                 type="submit"
-                class="mt-2 w-full"
+                class="mt-2 w-full md:col-span-2"
                 tabindex="9"
                 :disabled="processing"
                 data-test="register-user-button"

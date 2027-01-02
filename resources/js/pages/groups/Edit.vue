@@ -50,7 +50,7 @@ defineOptions({
 <template>
     <Head :title="`تعديل ${group.name}`" />
 
-    <div class="mx-auto flex w-full max-w-2xl flex-col gap-8 p-4">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4">
         <div>
             <Heading
                 :title="`تعديل ${group.name}`"

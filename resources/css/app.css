@@ -13,6 +13,9 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    /* Handwriting of the notebook titles only; everything else stays Tajawal. */
+    --font-script: 'Aref Ruqaa', 'Tajawal', serif;
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -96,14 +99,23 @@
     --chart-4: oklch(0.6554 0.1151 214.5277);
     --chart-5: oklch(0.5873 0.1851 35.4282);
     --radius: 0px;
-    --sidebar: oklch(0.9816 0.0055 211.0391);
-    --sidebar-foreground: oklch(0.1499 0.0196 221.4949);
-    --sidebar-primary: oklch(0.4761 0.087 221.3232);
-    --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-accent: oklch(0.9652 0.0076 207.1419);
-    --sidebar-accent-foreground: oklch(0.1499 0.0196 221.4949);
-    --sidebar-border: oklch(0.9008 0.0146 213.1014);
-    --sidebar-ring: oklch(0.4761 0.087 221.3232);
+    --sidebar: oklch(0.36 0.068 221);
+    --sidebar-foreground: oklch(0.96 0.012 210);
+    --sidebar-primary: oklch(0.8216 0.1707 78.9825);
+    --sidebar-primary-foreground: oklch(0.2506 0.0502 64.9833);
+    --sidebar-accent: oklch(0.44 0.08 221);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.46 0.07 221);
+    --sidebar-ring: oklch(0.8216 0.1707 78.9825);
+
+    --notebook-paper: oklch(0.993 0.008 95);
+    --notebook-rule: oklch(0.87 0.045 235);
+    --notebook-margin: oklch(0.66 0.19 25);
+    --notebook-blue: oklch(0.47 0.13 250);
+    --notebook-red: oklch(0.53 0.19 25);
+    --notebook-green: oklch(0.49 0.12 155);
+    --notebook-yellow: oklch(0.82 0.165 82);
+    --note-paper: oklch(0.93 0.115 98);
 
     --shadow-2xs: 0 1px 8px 0px hsl(0 0% 0% / 0.07);
     --shadow-xs: 0 1px 8px 0px hsl(0 0% 0% / 0.07);
@@ -145,14 +157,23 @@
     --chart-3: oklch(0.5591 0.1394 146.2174);
     --chart-4: oklch(0.72 0.0852 206.2659);
     --chart-5: oklch(0.5998 0.1592 35.1927);
-    --sidebar: oklch(0.1003 0.012 213.9613);
+    --sidebar: oklch(0.2 0.038 221);
     --sidebar-foreground: oklch(0.8802 0.0077 207.1375);
-    --sidebar-primary: oklch(0.6554 0.1151 214.5277);
-    --sidebar-primary-foreground: oklch(0.1012 0.0135 227.6868);
-    --sidebar-accent: oklch(0.1567 0.0145 221.8913);
+    --sidebar-primary: oklch(0.7791 0.1499 78.9127);
+    --sidebar-primary-foreground: oklch(0.2004 0.0398 66.6103);
+    --sidebar-accent: oklch(0.28 0.05 221);
     --sidebar-accent-foreground: oklch(0.8802 0.0077 207.1375);
     --sidebar-border: oklch(0.2794 0.0199 223.5646);
     --sidebar-ring: oklch(0.5518 0.0972 214.4813);
+
+    --notebook-paper: oklch(0.2 0.018 225);
+    --notebook-rule: oklch(0.31 0.035 235);
+    --notebook-margin: oklch(0.58 0.16 25);
+    --notebook-blue: oklch(0.42 0.11 250);
+    --notebook-red: oklch(0.46 0.16 25);
+    --notebook-green: oklch(0.42 0.1 155);
+    --notebook-yellow: oklch(0.7 0.14 80);
+    --note-paper: oklch(0.84 0.1 96);
 }
 
 @layer base {
@@ -162,6 +183,187 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/*
+ * The notebook look of the dashboard (Kashkool means notebook). Ink on a label or a sticky note is always
+ * dark, because their paper stays light in the dark theme too.
+ */
+@layer components {
+    /* A ruled page: one rule is 2.75rem, and every row is one rule high so the text sits on the line. */
+    .notebook-page {
+        --rule: 2.75rem;
+        --margin: 4.25rem;
+
+        position: relative;
+        min-width: 0;
+        padding-block: var(--rule);
+        padding-inline: calc(var(--margin) + 0.75rem) 1rem;
+        background:
+            linear-gradient(
+                    to bottom,
+                    transparent calc(var(--rule) - 1px),
+                    var(--notebook-rule) calc(var(--rule) - 1px)
+                )
+                0 0 / 100% var(--rule),
+            var(--notebook-paper);
+        box-shadow: var(--shadow-md);
+    }
+
+    /* The red margin line, on the right like an Arabic notebook. */
+    .notebook-page::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--margin);
+        border-inline-start: 2px solid var(--notebook-margin);
+    }
+
+    .notebook-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        height: 2.75rem;
+        min-width: 0;
+        line-height: 1;
+    }
+
+    .notebook-row > .font-script {
+        white-space: nowrap;
+    }
+
+    .notebook-row-link {
+        transition: color 0.15s;
+    }
+
+    .notebook-row-link:hover {
+        color: var(--primary);
+    }
+
+    /* Written in the margin, before the red line. */
+    .notebook-margin-note {
+        position: absolute;
+        inset-inline-start: 0;
+        width: 4.25rem;
+        text-align: center;
+        font-weight: 700;
+        color: var(--notebook-margin);
+    }
+
+    /* Wire binding along the top edge. */
+    .notebook-spiral::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0.5rem;
+        top: -0.5rem;
+        height: 1.5rem;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='24'%3E%3Ccircle cx='13' cy='18' r='4' fill='%23273a42'/%3E%3Crect x='11' y='1' width='4' height='18' rx='2' fill='%2398a7ad'/%3E%3Crect x='12' y='2' width='1.2' height='15' rx='.6' fill='%23e6edf0'/%3E%3C/svg%3E")
+            center / 26px 24px repeat-x;
+    }
+
+    /* A notebook cover: colored card, darker stapled spine on the right. */
+    .notebook-cover {
+        --cover: var(--notebook-blue);
+
+        position: relative;
+        display: flex;
+        min-width: 0;
+        padding: 1.25rem 2.25rem 1.75rem 1rem;
+        border-radius: 12px 4px 4px 12px;
+        background:
+            linear-gradient(oklch(1 0 0 / 0.55), oklch(1 0 0 / 0.55)) right
+                0.7rem top 1.5rem / 3px 1.1rem no-repeat,
+            linear-gradient(oklch(1 0 0 / 0.55), oklch(1 0 0 / 0.55)) right
+                0.7rem bottom 1.5rem / 3px 1.1rem no-repeat,
+            linear-gradient(oklch(0 0 0 / 0.28), oklch(0 0 0 / 0.28)) right /
+                1.4rem 100% no-repeat,
+            var(--cover);
+        box-shadow:
+            -4px 4px 0 var(--notebook-paper),
+            -5px 5px 0 var(--notebook-rule),
+            var(--shadow-md);
+    }
+
+    .notebook-cover-red {
+        --cover: var(--notebook-red);
+    }
+
+    .notebook-cover-green {
+        --cover: var(--notebook-green);
+    }
+
+    .notebook-cover-yellow {
+        --cover: var(--notebook-yellow);
+    }
+
+    .notebook-cover-link {
+        transition: translate 0.15s;
+    }
+
+    .notebook-cover-link:hover {
+        translate: 0 -4px;
+    }
+
+    .notebook-cover-link:focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 3px;
+    }
+
+    .notebook-label {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.75rem;
+        border-radius: 3px;
+        background: oklch(0.993 0.008 95);
+        color: oklch(0.24 0.04 235);
+    }
+
+    .notebook-label-line {
+        min-height: 1.6rem;
+        padding-top: 0.3rem;
+        border-top: 1px solid oklch(0.8 0.05 235);
+        font-size: 0.8125rem;
+    }
+
+    .sticky-note {
+        min-width: 0;
+        padding: 1.25rem;
+        background: var(--note-paper);
+        color: oklch(0.28 0.05 75);
+        box-shadow: var(--shadow-lg);
+        border-end-end-radius: 28px 10px;
+    }
+
+    /* A number circled with the red pen. */
+    .red-pen {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        min-width: 2.25rem;
+        height: 2rem;
+        rotate: -5deg;
+        border: 2px solid oklch(0.55 0.21 27);
+        border-radius: 55% 45% 60% 40%;
+        color: oklch(0.5 0.21 27);
+        font-weight: 700;
+    }
+
+    @media (width < 40rem) {
+        .notebook-page {
+            --margin: 3.5rem;
+        }
+
+        .notebook-margin-note {
+            width: 3.5rem;
+        }
+
+        .notebook-cover {
+            padding: 0.75rem 1.75rem 1rem 0.6rem;
+        }
     }
 }
 

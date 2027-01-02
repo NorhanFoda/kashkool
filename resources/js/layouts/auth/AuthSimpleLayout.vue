@@ -6,14 +6,18 @@ import { home } from '@/routes';
 defineProps<{
     title?: string;
     description?: string;
+    wide?: boolean;
 }>();
 </script>
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-sidebar p-4 md:p-10"
     >
-        <div class="w-full max-w-sm">
+        <div
+            class="w-full border border-t-4 border-t-primary bg-card p-6 shadow-md sm:p-8"
+            :class="wide ? 'max-w-4xl' : 'max-w-md'"
+        >
             <div class="flex flex-col gap-8">
                 <div class="flex flex-col items-center gap-4">
                     <Link
@@ -21,11 +25,9 @@ defineProps<{
                         class="flex flex-col items-center gap-2 font-medium"
                     >
                         <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
+                            class="mb-1 flex size-16 items-center justify-center rounded-md"
                         >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                            />
+                            <AppLogoIcon class="size-16 text-primary" />
                         </div>
                         <span class="sr-only">{{ title }}</span>
                     </Link>

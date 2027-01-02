@@ -11,8 +11,8 @@ import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: 'كلمة مرور جديدة',
+        description: 'اكتب كلمة المرور الجديدة',
     },
 });
 
@@ -26,7 +26,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head title="كلمة مرور جديدة" />
 
     <Form
         v-bind="update.form()"
@@ -36,10 +36,11 @@ const inputEmail = ref(props.email);
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email" required>Email</Label>
+                <Label for="email" required>البريد الإلكتروني</Label>
                 <Input
                     id="email"
                     type="email"
+                    dir="ltr"
                     name="email"
                     autocomplete="email"
                     v-model="inputEmail"
@@ -50,14 +51,14 @@ const inputEmail = ref(props.email);
             </div>
 
             <div class="grid gap-2">
-                <Label for="password" required>Password</Label>
+                <Label for="password" required>كلمة المرور الجديدة</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
                     autofocus
-                    placeholder="Password"
+                    placeholder="كلمة المرور الجديدة"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
@@ -65,14 +66,14 @@ const inputEmail = ref(props.email);
 
             <div class="grid gap-2">
                 <Label for="password_confirmation" required>
-                    Confirm password
+                    تأكيد كلمة المرور
                 </Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
-                    placeholder="Confirm password"
+                    placeholder="أعد كتابة كلمة المرور"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -85,7 +86,7 @@ const inputEmail = ref(props.email);
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
-                Reset password
+                حفظ كلمة المرور
             </Button>
         </div>
     </Form>

@@ -50,6 +50,12 @@ return [
         'session_change' => 'Session change',
         'monthly_report' => 'Monthly report',
     ],
+    'discount_status' => [
+        'running' => 'Running',
+        'upcoming' => 'Upcoming',
+        'ended' => 'Ended',
+        'stopped' => 'Stopped',
+    ],
     'message_status' => [
         'prepared' => 'Prepared',
         'opened' => 'WhatsApp opened',

@@ -30,6 +30,7 @@ class SubscriptionResource extends JsonResource
             'status_label' => $status->label(),
             'is_trial' => $this->status === SubscriptionStatus::TRIAL,
             'price' => $this->price / 100,
+            'discount_ends_at' => $this->discount_ends_at?->toDateString(),
             'starts_at' => $this->starts_at->toDateString(),
             'ends_at' => $this->ends_at->toDateString(),
         ];
