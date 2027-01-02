@@ -22,6 +22,8 @@ return new class extends Migration
             $table->date('starts_on'); // first day of the term sessions are prepared for
             $table->unsignedTinyInteger('term_months'); // length of the term, in months
             $table->string('status', 20)->default(GroupStatus::ACTIVE->value);
+            // The weekly times changed while nobody was told: every guardian is told when the group is back.
+            $table->boolean('reschedule_pending')->default(false);
             $table->timestamps();
 
             $table->index(['organization_id', 'name']);

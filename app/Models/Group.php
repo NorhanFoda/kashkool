@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property CarbonInterface $starts_on First day of the term; sessions are prepared from here.
  * @property int $term_months Length of the term. Sessions stop at the end of it until the teacher renews it.
  * @property GroupStatus $status Only active groups count in the plan's limit, get sessions and get monthly fees.
+ * @property bool $reschedule_pending The weekly times changed and nobody was told yet; told when the stopped group is back.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string|null $next_session_date Set by the groups index query (withMin).
@@ -59,6 +60,7 @@ class Group extends Model
             'starts_on' => 'date',
             'term_months' => 'integer',
             'status' => GroupStatus::class,
+            'reschedule_pending' => 'boolean',
         ];
     }
 

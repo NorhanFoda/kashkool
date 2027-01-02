@@ -12,6 +12,8 @@ export type SessionMessage = {
         | 'lateness'
         | 'payment_reminder'
         | 'grade'
+        | 'session_change'
+        | 'group_change'
         | 'monthly_report';
     type_label: string;
     status: MessageStatus;
@@ -47,6 +49,19 @@ export type PaymentReminderSettings = {
     template: string;
     default_template: string;
     placeholders: MessagePlaceholder[];
+};
+
+/** The messages about a changed session or group: one switch and a text per piece of news. */
+export type ChangeMessageSettings = {
+    type: 'session_change' | 'group_change';
+    enabled: boolean;
+    texts: {
+        key: string;
+        label: string;
+        template: string;
+        default_template: string;
+        placeholders: MessagePlaceholder[];
+    }[];
 };
 
 export type MessageTemplates = {

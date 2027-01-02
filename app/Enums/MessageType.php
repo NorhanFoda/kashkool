@@ -10,6 +10,7 @@ enum MessageType: string
     case LESSON_CONTENT = 'lesson_content';
     case GRADE = 'grade';
     case SESSION_CHANGE = 'session_change';
+    case GROUP_CHANGE = 'group_change';
     case MONTHLY_REPORT = 'monthly_report';
 
     public function label(): string

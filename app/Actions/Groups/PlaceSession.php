@@ -2,6 +2,8 @@
 
 namespace App\Actions\Groups;
 
+use App\Enums\MessageStatus;
+use App\Enums\MessageType;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\Group;
@@ -35,6 +37,12 @@ class PlaceSession
 
         if ($cancelled !== null) {
             $cancelled->update($attributes);
+
+            // "The session is cancelled" is no longer true, so a message nobody opened yet must not go out.
+            $cancelled->messages()
+                ->where('type', MessageType::SESSION_CHANGE)
+                ->whereIn('status', [MessageStatus::PREPARED, MessageStatus::SKIPPED])
+                ->delete();
 
             return $cancelled;
         }

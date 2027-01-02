@@ -21,6 +21,7 @@ class ResetMessageBody
         private readonly BuildPaymentReminderBody $buildReminderBody,
         private readonly BuildGradeMessageBody $buildGradeBody,
         private readonly BuildMonthlyReportBody $buildReportBody,
+        private readonly BuildChangeBody $buildChangeBody,
         private readonly StudentMonthFiguresQuery $figures,
     ) {}
 
@@ -46,6 +47,7 @@ class ResetMessageBody
                 $current->charge_id !== null => $this->reminderBody($current),
                 $current->exam_id !== null => $this->gradeBody($current),
                 $current->period !== null => $this->reportBody($current, $current->period),
+                $current->news !== null => $this->buildChangeBody->forMessage($current),
                 default => $this->attendanceBody($current),
             };
 

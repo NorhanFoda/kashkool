@@ -7,7 +7,7 @@ use App\Models\Message;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The absence and lateness messages of a session, in the order they were prepared (students by name).
+ * The messages about a session (absence, lateness, or its cancellation or postponement), in the order they were prepared (students by name).
  */
 final class SessionMessagesQuery
 {

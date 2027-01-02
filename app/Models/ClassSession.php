@@ -88,6 +88,15 @@ class ClassSession extends Model
     }
 
     /**
+     * The session whose students a change is about: this one, or its makeup when this one's day has already passed
+     * (a session cancelled last week that gets a new date concerns the students of the new date).
+     */
+    public function sessionToAttend(): self
+    {
+        return $this->date->lt(Carbon::today()) ? ($this->makeup ?? $this) : $this;
+    }
+
+    /**
      * @return BelongsTo<Group, $this>
      */
     public function group(): BelongsTo

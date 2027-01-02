@@ -48,6 +48,7 @@ return [
         'lesson_content' => 'Lesson content',
         'grade' => 'Grade',
         'session_change' => 'Session change',
+        'group_change' => 'Group stopped or back',
         'monthly_report' => 'Monthly report',
     ],
     'discount_status' => [
@@ -55,6 +56,15 @@ return [
         'upcoming' => 'Upcoming',
         'ended' => 'Ended',
         'stopped' => 'Stopped',
+    ],
+    'change_news' => [
+        'session_cancelled' => 'Session cancelled message',
+        'session_postponed' => 'Session postponed message',
+        'session_restored' => 'Session back message',
+        'session_added' => 'Extra session message',
+        'group_stopped' => 'Group stopped message',
+        'group_resumed' => 'Group back message',
+        'group_rescheduled' => 'Group new times message',
     ],
     'message_status' => [
         'prepared' => 'Prepared',

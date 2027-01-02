@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Pencil } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
+import NewDateForm from '@/components/groups/NewDateForm.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { edit, index, show } from '@/routes/groups';
 import { show as showSession } from '@/routes/sessions';
+import { index as sessionMessages } from '@/routes/sessions/messages';
 import { edit as editStudent } from '@/routes/students';
 import type {
     Group,
@@ -30,6 +32,17 @@ defineOptions({
         breadcrumbs: [{ title: 'المجموعات', href: index() }],
     },
 });
+
+// The cancelled session whose new date is being chosen. Its form opens above the table, so it fits a phone.
+const newDateFor = ref<GroupSession | null>(null);
+const newDatePanel = useTemplateRef<HTMLElement>('newDatePanel');
+
+function chooseNewDate(session: GroupSession): void {
+    newDateFor.value = session;
+    void nextTick(() =>
+        newDatePanel.value?.scrollIntoView({ block: 'center' }),
+    );
+}
 
 const statusOptions: { value: string; label: string }[] = [
     { value: 'all', label: 'الكل' },
@@ -249,6 +262,34 @@ function hasAttendance(session: GroupSession): boolean {
             </nav>
 
             <div
+                v-if="newDateFor"
+                ref="newDatePanel"
+                class="rounded-md border border-t-4 border-t-primary bg-card p-4 text-sm"
+                data-test="new-date-panel"
+            >
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-medium">
+                        ميعاد بديل لحصة {{ newDateFor.weekday_label }}
+                        <span dir="ltr">{{ newDateFor.date }}</span>
+                    </h3>
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        @click="newDateFor = null"
+                        >إغلاق</Button
+                    >
+                </div>
+                <NewDateForm
+                    :key="newDateFor.id"
+                    :group-id="group.id"
+                    :session-id="newDateFor.id"
+                    submit-label="حفظ الميعاد البديل"
+                    @success="newDateFor = null"
+                />
+            </div>
+
+            <div
                 v-if="sessions.data.length === 0"
                 class="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground"
             >
@@ -331,7 +372,33 @@ function hasAttendance(session: GroupSession): boolean {
                                 </template>
                                 <template v-else>-</template>
                             </td>
-                            <td class="px-4 py-3 text-end">
+                            <td class="px-4 py-3 text-end whitespace-nowrap">
+                                <Button
+                                    v-if="
+                                        session.status === 'cancelled' &&
+                                        group.status === 'active'
+                                    "
+                                    size="sm"
+                                    variant="secondary"
+                                    data-test="new-date-button"
+                                    @click="chooseNewDate(session)"
+                                    >ميعاد بديل</Button
+                                >
+                                <Button
+                                    v-if="
+                                        session.status === 'cancelled' ||
+                                        session.status === 'moved'
+                                    "
+                                    as-child
+                                    size="sm"
+                                    variant="ghost"
+                                >
+                                    <Link
+                                        :href="sessionMessages(session.id)"
+                                        data-test="session-messages-link"
+                                        >الرسائل</Link
+                                    >
+                                </Button>
                                 <Button
                                     as-child
                                     size="sm"

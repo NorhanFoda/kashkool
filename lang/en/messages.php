@@ -8,6 +8,14 @@ return [
 
     'grade' => "{student} scored {score} out of {max} in the {exam} exam ({group}) on {date}.\n{center}",
 
+    'session_cancelled' => "The {group} session on {day} {date} at {time} is cancelled ({student}).\n{center}",
+    'session_postponed' => "The {group} session on {day} {date} at {time} is postponed ({student}).\nNew time: {new_day} {new_date} at {new_time}.\n{center}",
+    'session_restored' => "The {group} session on {day} {date} at {time} is back on after it was cancelled ({student}).\n{center}",
+    'session_added' => "There is an extra {group} session on {day} {date} at {time} ({student}).\n{center}",
+    'group_stopped' => "The {group} group stopped from {day} {date} ({student}). There are no sessions until further notice.\n{center}",
+    'group_resumed' => "The {group} group is back ({student}).\n{schedule}\nFirst session: {next_session}.\n{center}",
+    'group_rescheduled' => "The weekly times of {group} changed ({student}).\n{schedule}\nFirst session: {next_session}.\n{center}",
+
     'monthly_report' => "Report of {student} for {month}:\nSessions: {present} present, {late} late, {absent} absent.\nPaid this month: {paid} EGP, still owed: {balance} EGP.\nGrades:\n{grades}\n{center}",
 
     'prepared' => '{0} No new messages to prepare.|{1} One message prepared.|[2,*] :count messages prepared.',
@@ -22,6 +30,12 @@ return [
         'center' => 'Center name',
         'amount' => 'Amount left',
         'due_date' => 'Due date',
+        'time' => 'Time',
+        'new_day' => 'New day',
+        'new_date' => 'New date',
+        'new_time' => 'New time',
+        'schedule' => 'Weekly times',
+        'next_session' => 'Next session',
     ],
     'attributes' => [
         'search' => 'search',

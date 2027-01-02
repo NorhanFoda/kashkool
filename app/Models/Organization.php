@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasFilter;
+use App\Enums\ChangeNews;
 use App\Enums\MessageType;
 use App\Enums\OrganizationType;
 use App\Enums\SubscriptionStatus;
@@ -192,9 +193,9 @@ class Organization extends Model
     }
 
     /**
-     * The text of a message type: the one the owner wrote, or the default.
+     * The text of a message type, or of one piece of news about a change: the one the owner wrote, or the default.
      */
-    public function messageTemplate(MessageType $type): string
+    public function messageTemplate(MessageType|ChangeNews $type): string
     {
         $custom = data_get($this->settings, 'notifications.templates.'.$type->value);
 
@@ -204,7 +205,7 @@ class Organization extends Model
     /**
      * The built-in text of a message type. Always Arabic, whatever the app language.
      */
-    public static function defaultTemplate(MessageType $type): string
+    public static function defaultTemplate(MessageType|ChangeNews $type): string
     {
         $text = __('messages.'.$type->value, [], 'ar');
 

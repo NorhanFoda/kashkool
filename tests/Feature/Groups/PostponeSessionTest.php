@@ -190,7 +190,7 @@ test('a session with attendance cannot be postponed', function () {
         ->and(ClassSession::count())->toBe(1);
 });
 
-test('a held, cancelled or already moved session cannot be postponed', function (SessionStatus $status) {
+test('a held or already moved session cannot be postponed', function (SessionStatus $status) {
     $owner = User::factory()->create();
     $this->actingAs($owner);
     $session = sessionToPostpone($owner);
@@ -201,7 +201,24 @@ test('a held, cancelled or already moved session cannot be postponed', function 
 
     expect($session->fresh()->status)->toBe($status)
         ->and(ClassSession::count())->toBe(1);
-})->with([SessionStatus::HELD, SessionStatus::CANCELLED, SessionStatus::MOVED]);
+})->with([SessionStatus::HELD, SessionStatus::MOVED]);
+
+test('a cancelled session gets a new date, even after its day has passed', function (string $today) {
+    $owner = User::factory()->create();
+    $this->actingAs($owner);
+    $session = sessionToPostpone($owner);
+    $session->update(['status' => SessionStatus::CANCELLED]);
+    Carbon::setTestNow($today);
+
+    $this->patch(route('groups.sessions.postpone', [$session->group_id, $session]), makeupPayload())
+        ->assertSessionHasNoErrors();
+
+    $makeup = ClassSession::query()->where('source', SessionSource::MAKEUP)->sole();
+
+    expect($session->fresh()->status)->toBe(SessionStatus::MOVED)
+        ->and($makeup->rescheduled_from_id)->toBe($session->id)
+        ->and($makeup->date->toDateString())->toBe('2026-12-28');
+})->with(['before its day' => '2026-12-20 10:00:00', 'after its day' => '2026-12-27 10:00:00']);
 
 test('a session of another organization cannot be postponed', function () {
     $owner = User::factory()->create();

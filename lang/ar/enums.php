@@ -48,6 +48,7 @@ return [
         'lesson_content' => 'محتوى الحصة',
         'grade' => 'درجة',
         'session_change' => 'تغيير حصة',
+        'group_change' => 'إيقاف أو رجوع مجموعة',
         'monthly_report' => 'تقرير شهري',
     ],
     'discount_status' => [
@@ -55,6 +56,15 @@ return [
         'upcoming' => 'لسه مابدأش',
         'ended' => 'خلص',
         'stopped' => 'متوقف',
+    ],
+    'change_news' => [
+        'session_cancelled' => 'رسالة إلغاء حصة',
+        'session_postponed' => 'رسالة تأجيل حصة',
+        'session_restored' => 'رسالة رجوع حصة ملغية',
+        'session_added' => 'رسالة حصة إضافية',
+        'group_stopped' => 'رسالة إيقاف مجموعة',
+        'group_resumed' => 'رسالة رجوع مجموعة',
+        'group_rescheduled' => 'رسالة تغيير مواعيد مجموعة',
     ],
     'message_status' => [
         'prepared' => 'جاهزة',

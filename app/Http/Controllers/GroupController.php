@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\Groups\DeleteGroup;
 use App\Actions\Groups\SaveGroup;
 use App\Actions\Groups\ToggleGroupStatus;
+use App\Actions\Groups\UpdateGroup;
 use App\Enums\FeeType;
+use App\Enums\MessageType;
 use App\Enums\PlanLimit;
 use App\Enums\Weekday;
 use App\Http\Requests\Groups\GroupRequest;
@@ -83,25 +85,16 @@ class GroupController extends Controller
         ]);
     }
 
-    public function update(GroupRequest $request, Group $group, SaveGroup $saveGroup): RedirectResponse
+    public function update(GroupRequest $request, Group $group, UpdateGroup $updateGroup): RedirectResponse
     {
-        $saveGroup->handle($group, $request->validated());
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('groups.updated')]);
-
-        return to_route('groups.index');
+        return $this->changed($updateGroup->handle($group, $request->validated()), 'groups.updated', to_route('groups.index'));
     }
 
     public function toggleStatus(Group $group, ToggleGroupStatus $toggleStatus): RedirectResponse
     {
-        $toggleStatus->handle($group);
+        $prepared = $toggleStatus->handle($group);
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __($group->isActive() ? 'groups.activated' : 'groups.deactivated'),
-        ]);
-
-        return back();
+        return $this->changed($prepared, $group->isActive() ? 'groups.activated' : 'groups.deactivated', back());
     }
 
     public function destroy(Group $group, DeleteGroup $deleteGroup): RedirectResponse
@@ -115,6 +108,24 @@ class GroupController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('groups.deleted')]);
 
         return to_route('groups.index');
+    }
+
+    /**
+     * When there are guardians to tell, opens the messages, each with its own WhatsApp button.
+     *
+     * @param  int  $prepared  Messages ready to send.
+     */
+    private function changed(int $prepared, string $success, RedirectResponse $otherwise): RedirectResponse
+    {
+        $message = __($success);
+
+        if ($prepared > 0) {
+            $message .= ' '.trans_choice('messages.prepared', $prepared, ['count' => $prepared]);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
+
+        return $prepared > 0 ? to_route('messages.index', ['type' => MessageType::GROUP_CHANGE->value]) : $otherwise;
     }
 
     /**

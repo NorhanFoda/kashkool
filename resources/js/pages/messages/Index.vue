@@ -40,6 +40,8 @@ const typeOptions = [
     { value: 'lateness', label: 'تأخير' },
     { value: 'payment_reminder', label: 'تذكير دفع' },
     { value: 'grade', label: 'درجة' },
+    { value: 'session_change', label: 'تغيير حصة' },
+    { value: 'group_change', label: 'تغيير مجموعة' },
     { value: 'monthly_report', label: 'تقرير شهري' },
 ];
 

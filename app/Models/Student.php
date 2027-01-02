@@ -95,6 +95,20 @@ class Student extends Model
     }
 
     /**
+     * Active students whose enrollment in the group has not ended.
+     *
+     * @param  Builder<Student>  $query
+     */
+    #[Scope]
+    protected function enrolledNowIn(Builder $query, Group $group): void
+    {
+        $query->where('status', StudentStatus::ACTIVE)
+            ->whereHas('enrollments', fn ($enrollments) => $enrollments
+                ->where('group_id', $group->id)
+                ->where(fn ($period) => $period->whereNull('ended_at')->orWhereDate('ended_at', '>=', today()->toDateString())));
+    }
+
+    /**
      * Students who belong in the grade list of an exam: active and enrolled in its group on its date,
      * plus anyone who already has a grade for it (for example a student stopped later).
      *

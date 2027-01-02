@@ -1,29 +1,26 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { nextTick } from 'vue';
 import Heading from '@/components/Heading.vue';
+import TemplateEditor from '@/components/messages/TemplateEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { index as messagesIndex } from '@/routes/messages';
 import { edit, update } from '@/routes/notifications';
-import { Input } from '@/components/ui/input';
 import type {
+    ChangeMessageSettings,
     MessageTemplates,
     NotificationSettings,
     PaymentReminderSettings,
 } from '@/types';
 
-type TemplateField =
-    | 'absence_template'
-    | 'lateness_template'
-    | 'payment_reminder_template';
-
 const props = defineProps<{
     notifications: NotificationSettings;
     templates: MessageTemplates;
     reminders: PaymentReminderSettings;
+    changes: ChangeMessageSettings[];
 }>();
 
 defineOptions({
@@ -31,6 +28,20 @@ defineOptions({
         breadcrumbs: [{ title: 'الإشعارات', href: edit() }],
     },
 });
+
+function changeTemplates(): Record<string, string> {
+    return Object.fromEntries(
+        props.changes.flatMap((change) =>
+            change.texts.map((text) => [text.key, text.template]),
+        ),
+    );
+}
+
+function changeEnabled(type: ChangeMessageSettings['type']): boolean {
+    return (
+        props.changes.find((change) => change.type === type)?.enabled ?? true
+    );
+}
 
 const form = useForm({
     absence: props.notifications.absence,
@@ -41,10 +52,10 @@ const form = useForm({
     reminder_before_days: props.reminders.before_days,
     reminder_after_days: props.reminders.after_days,
     payment_reminder_template: props.reminders.template,
+    session_change: changeEnabled('session_change'),
+    group_change: changeEnabled('group_change'),
+    change_templates: changeTemplates(),
 });
-
-const textareaClass =
-    'min-h-32 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30';
 
 const sections = [
     {
@@ -63,31 +74,22 @@ const sections = [
     },
 ];
 
-function preview(
-    text: string,
-    placeholders = props.templates.placeholders,
-): string {
-    return placeholders.reduce(
-        (result, placeholder) =>
-            result.replaceAll(placeholder.key, placeholder.sample),
-        text,
-    );
-}
+const changeSections = {
+    session_change: {
+        title: 'رسائل تغيير الحصص',
+        hint: 'رسالة لكل ولي أمر في المجموعة لما حصة تتلغي أو تتأجل أو يتحدد لها ميعاد بديل أو تتضاف حصة جديدة، ورسالة للي وصله خبر الإلغاء لو الحصة رجعت.',
+    },
+    group_change: {
+        title: 'رسائل تغيير المجموعات',
+        hint: 'رسالة لكل ولي أمر لما المجموعة تتوقف أو مواعيدها الأسبوعية تتغير، ورسالة للي وصله خبر الإيقاف لما ترجع.',
+    },
+};
 
-function insert(field: TemplateField, token: string): void {
-    const element = document.getElementById(
-        field,
-    ) as HTMLTextAreaElement | null;
-    const value = form[field];
-    const start = element?.selectionStart ?? value.length;
-    const end = element?.selectionEnd ?? start;
-
-    form[field] = value.slice(0, start) + token + value.slice(end);
-
-    nextTick(() => {
-        element?.focus();
-        element?.setSelectionRange(start + token.length, start + token.length);
-    });
+// The errors of the nested texts come back under "change_templates.<key>".
+function changeError(key: string): string | undefined {
+    return (form.errors as Record<string, string | undefined>)[
+        `change_templates.${key}`
+    ];
 }
 
 function submit(): void {
@@ -98,6 +100,7 @@ function submit(): void {
             form.absence_template = props.templates.templates.absence;
             form.lateness_template = props.templates.templates.lateness;
             form.payment_reminder_template = props.reminders.template;
+            form.change_templates = changeTemplates();
         },
     });
 }
@@ -142,61 +145,52 @@ function submit(): void {
                     </div>
                 </div>
 
-                <div class="grid gap-2">
-                    <Label :for="section.field">نص الرسالة</Label>
-                    <textarea
-                        :id="section.field"
-                        v-model="form[section.field]"
-                        :class="textareaClass"
-                        maxlength="1000"
-                        :data-test="section.field"
-                    />
-                    <p
-                        v-if="form.errors[section.field]"
-                        class="text-sm text-destructive"
-                    >
-                        {{ form.errors[section.field] }}
-                    </p>
+                <TemplateEditor
+                    :id="section.field"
+                    v-model="form[section.field]"
+                    :default-text="templates.defaults[section.key]"
+                    :placeholders="templates.placeholders"
+                    :error="form.errors[section.field]"
+                />
+            </section>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm text-muted-foreground">
-                            أضف للنص:
-                        </span>
-                        <Button
-                            v-for="placeholder in templates.placeholders"
-                            :key="placeholder.key"
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            @click="insert(section.field, placeholder.key)"
-                        >
-                            {{ placeholder.label }}
-                        </Button>
-                    </div>
-
-                    <div class="flex">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            @click="
-                                form[section.field] =
-                                    templates.defaults[section.key]
-                            "
-                        >
-                            الرجوع للنص الأصلي
-                        </Button>
-                    </div>
-
-                    <div class="rounded-md border border-dashed p-3 text-sm">
-                        <p class="mb-1 text-xs text-muted-foreground">
-                            شكل الرسالة (بأمثلة):
-                        </p>
-                        <p class="whitespace-pre-line">
-                            {{ preview(form[section.field]) }}
+            <section
+                v-for="change in changes"
+                :key="change.type"
+                class="space-y-4"
+                :data-test="`${change.type}-section`"
+            >
+                <div class="flex items-start gap-3">
+                    <Checkbox :id="change.type" v-model="form[change.type]" />
+                    <div class="grid gap-1">
+                        <Label :for="change.type">{{
+                            changeSections[change.type].title
+                        }}</Label>
+                        <p class="text-sm text-muted-foreground">
+                            {{ changeSections[change.type].hint }}
                         </p>
                     </div>
                 </div>
+
+                <details
+                    v-for="text in change.texts"
+                    :key="text.key"
+                    class="rounded-md border"
+                    :open="changeError(text.key) !== undefined"
+                >
+                    <summary class="cursor-pointer p-3 text-sm font-medium">
+                        {{ text.label }}
+                    </summary>
+                    <div class="border-t p-3">
+                        <TemplateEditor
+                            :id="text.key"
+                            v-model="form.change_templates[text.key]"
+                            :default-text="text.default_template"
+                            :placeholders="text.placeholders"
+                            :error="changeError(text.key)"
+                        />
+                    </div>
+                </details>
             </section>
 
             <section class="space-y-4" data-test="payment-reminders">
@@ -258,71 +252,13 @@ function submit(): void {
                     وبيتجهز تذكير كمان يوم الميعاد نفسه.
                 </p>
 
-                <div class="grid gap-2">
-                    <Label for="payment_reminder_template">نص الرسالة</Label>
-                    <textarea
-                        id="payment_reminder_template"
-                        v-model="form.payment_reminder_template"
-                        :class="textareaClass"
-                        maxlength="1000"
-                        data-test="payment_reminder_template"
-                    />
-                    <p
-                        v-if="form.errors.payment_reminder_template"
-                        class="text-sm text-destructive"
-                    >
-                        {{ form.errors.payment_reminder_template }}
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm text-muted-foreground">
-                            أضف للنص:
-                        </span>
-                        <Button
-                            v-for="placeholder in reminders.placeholders"
-                            :key="placeholder.key"
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            @click="
-                                insert(
-                                    'payment_reminder_template',
-                                    placeholder.key,
-                                )
-                            "
-                        >
-                            {{ placeholder.label }}
-                        </Button>
-                    </div>
-
-                    <div class="flex">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            @click="
-                                form.payment_reminder_template =
-                                    reminders.default_template
-                            "
-                        >
-                            الرجوع للنص الأصلي
-                        </Button>
-                    </div>
-
-                    <div class="rounded-md border border-dashed p-3 text-sm">
-                        <p class="mb-1 text-xs text-muted-foreground">
-                            شكل الرسالة (بأمثلة):
-                        </p>
-                        <p class="whitespace-pre-line">
-                            {{
-                                preview(
-                                    form.payment_reminder_template,
-                                    reminders.placeholders,
-                                )
-                            }}
-                        </p>
-                    </div>
-                </div>
+                <TemplateEditor
+                    id="payment_reminder_template"
+                    v-model="form.payment_reminder_template"
+                    :default-text="reminders.default_template"
+                    :placeholders="reminders.placeholders"
+                    :error="form.errors.payment_reminder_template"
+                />
             </section>
 
             <Button

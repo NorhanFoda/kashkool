@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\BelongsToOrganization;
 use App\Concerns\HasFilter;
+use App\Enums\ChangeNews;
 use App\Enums\MessageStatus;
 use App\Enums\MessageType;
 use Carbon\CarbonInterface;
@@ -21,11 +22,14 @@ use Illuminate\Support\Carbon;
  * @property int $organization_id
  * @property int $guardian_id
  * @property int|null $student_id
- * @property int|null $class_session_id The session an absence or lateness message is about.
+ * @property int|null $class_session_id The session an absence, lateness or session change message is about.
+ * @property int|null $group_id The group a "stopped" or "back" message is about.
  * @property int|null $charge_id The charge a payment reminder is about.
  * @property int|null $exam_id The exam a grade message is about.
  * @property CarbonInterface|null $period The first day of the month a monthly report is about.
  * @property MessageType $type
+ * @property ChangeNews|null $news What changed, for a session or group change message.
+ * @property int $revision Counts the news told to one guardian about the same session or group.
  * @property string $body
  * @property bool $body_edited The teacher rewrote this message by hand.
  * @property MessageStatus $status
@@ -34,7 +38,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'charge_id', 'exam_id', 'period', 'type', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
+#[Fillable(['guardian_id', 'student_id', 'class_session_id', 'group_id', 'charge_id', 'exam_id', 'period', 'type', 'news', 'revision', 'body', 'body_edited', 'status', 'scheduled_for', 'sent_at'])]
 class Message extends Model
 {
     use BelongsToOrganization, HasFilter;
@@ -134,6 +138,8 @@ class Message extends Model
     {
         return [
             'type' => MessageType::class,
+            'news' => ChangeNews::class,
+            'revision' => 'integer',
             'status' => MessageStatus::class,
             'body_edited' => 'boolean',
             'period' => 'date',
@@ -164,6 +170,14 @@ class Message extends Model
     public function classSession(): BelongsTo
     {
         return $this->belongsTo(ClassSession::class);
+    }
+
+    /**
+     * @return BelongsTo<Group, $this>
+     */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(Group::class);
     }
 
     /**

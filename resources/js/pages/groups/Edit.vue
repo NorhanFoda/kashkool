@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupSessionController from '@/actions/App/Http/Controllers/GroupSessionController';
 import GroupForm from '@/components/groups/GroupForm.vue';
+import NewDateForm from '@/components/groups/NewDateForm.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,11 @@ function togglePostpone(session: UpcomingSession): void {
 }
 
 function cancelSession(session: UpcomingSession): void {
-    if (confirm(`هتلغي حصة ${session.weekday_label} ${session.date}. متأكد؟`)) {
+    if (
+        confirm(
+            `هتلغي حصة ${session.weekday_label} ${session.date}، وهتتجهز رسالة لكل ولي أمر في المجموعة. متأكد؟`,
+        )
+    ) {
         router.patch(
             GroupSessionController.cancel.url({
                 group: props.group.id,
@@ -54,7 +59,7 @@ defineOptions({
         <div>
             <Heading
                 :title="`تعديل ${group.name}`"
-                description="لو غيّرت المواعيد، الحصص القادمة اللي لسه مفيهاش حضور هتتحدث."
+                description="لو غيّرت المواعيد، الحصص القادمة اللي لسه مفيهاش حضور هتتحدث، وهتتجهز رسالة بالمواعيد الجديدة لكل ولي أمر."
             />
 
             <GroupForm
@@ -123,81 +128,13 @@ defineOptions({
                         </span>
                     </div>
 
-                    <Form
+                    <NewDateForm
                         v-if="postponingId === session.id"
-                        v-bind="
-                            GroupSessionController.postpone.form({
-                                group: group.id,
-                                classSession: session.id,
-                            })
-                        "
-                        :options="{ preserveScroll: true }"
-                        v-slot="{ errors, processing }"
-                        class="mt-3 grid gap-4 sm:grid-cols-3"
+                        :group-id="group.id"
+                        :session-id="session.id"
+                        submit-label="تأجيل الحصة"
                         @success="postponingId = null"
-                    >
-                        <div class="grid gap-2">
-                            <Label
-                                :for="`postpone-date-${session.id}`"
-                                required
-                            >
-                                تاريخ الحصة التعويضية
-                            </Label>
-                            <Input
-                                :id="`postpone-date-${session.id}`"
-                                name="date"
-                                type="date"
-                                required
-                                dir="ltr"
-                                class="text-start"
-                            />
-                            <InputError :message="errors.date" />
-                        </div>
-
-                        <div class="grid gap-2">
-                            <Label
-                                :for="`postpone-start-${session.id}`"
-                                required
-                            >
-                                من
-                            </Label>
-                            <Input
-                                :id="`postpone-start-${session.id}`"
-                                name="start_time"
-                                type="time"
-                                required
-                                dir="ltr"
-                                class="text-start"
-                            />
-                            <InputError :message="errors.start_time" />
-                        </div>
-
-                        <div class="grid gap-2">
-                            <Label :for="`postpone-end-${session.id}`" required>
-                                إلى
-                            </Label>
-                            <Input
-                                :id="`postpone-end-${session.id}`"
-                                name="end_time"
-                                type="time"
-                                required
-                                dir="ltr"
-                                class="text-start"
-                            />
-                            <InputError :message="errors.end_time" />
-                        </div>
-
-                        <Button
-                            type="submit"
-                            variant="outline"
-                            class="w-full sm:col-span-3 sm:w-fit"
-                            :disabled="processing"
-                            data-test="postpone-session-button"
-                        >
-                            <Spinner v-if="processing" />
-                            تأجيل الحصة
-                        </Button>
-                    </Form>
+                    />
                 </li>
             </ul>
         </section>
@@ -206,7 +143,7 @@ defineOptions({
             <Heading
                 variant="small"
                 title="إضافة حصة لمرة واحدة"
-                description="حصة خارج الجدول الأسبوعي، زي حصة إضافية يوم الجمعة. مش بتتأثر لما الجدول يتعدل."
+                description="حصة خارج الجدول الأسبوعي، زي حصة إضافية يوم الجمعة. مش بتتأثر لما الجدول يتعدل، وهتتجهز رسالة بميعادها لكل ولي أمر."
             />
 
             <Form
